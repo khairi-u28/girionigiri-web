@@ -29,7 +29,7 @@ export function IngredientCombobox({
 
   return (
     <div className="relative">
-      <label className="mb-1 block text-xs font-black uppercase text-gray-500">
+      <label className="mb-1 block text-xs font-black text-giri-mute">
         Bahan
       </label>
       <input
@@ -41,10 +41,10 @@ export function IngredientCombobox({
         }}
         onFocus={() => setOpen(true)}
         placeholder="Cari bahan..."
-        className="brutal-input w-full border-4 border-giri-black bg-giri-white p-2 font-medium transition-shadow"
+        className="brutal-input w-full border-3 border-giri-black bg-giri-white p-2 font-medium transition-shadow"
       />
       {open && filtered.length > 0 && (
-        <div className="absolute left-0 right-0 top-full z-50 max-h-48 overflow-y-auto border-4 border-t-0 border-giri-black bg-giri-white shadow-brutal-sm">
+        <div className="absolute left-0 right-0 top-full z-50 max-h-48 overflow-y-auto border-3 border-t-0 border-giri-black bg-giri-white shadow-brutal-sm">
           {filtered.slice(0, 10).map((item) => (
             <button
               key={item.id}
@@ -58,7 +58,7 @@ export function IngredientCombobox({
             >
               <span className="font-bold">{item.name}</span>
               {item.unit && (
-                <span className="ml-2 text-xs text-gray-500">
+                <span className="ml-2 text-xs text-giri-mute">
                   ({item.unit})
                 </span>
               )}

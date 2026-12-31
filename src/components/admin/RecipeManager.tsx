@@ -73,10 +73,10 @@ export function RecipeManager({
       {/* Feedback */}
       {feedback && (
         <div
-          className={`border-4 p-3 font-bold ${
+          className={`border-3 p-3 font-bold ${
             feedback.type === "success"
               ? "border-giri-black bg-giri-yellow text-giri-black"
-              : "border-giri-red bg-[#ffeded] text-giri-red"
+              : "border-giri-red bg-giri-white text-giri-red"
           }`}
         >
           {feedback.text}
@@ -84,16 +84,16 @@ export function RecipeManager({
       )}
 
       {/* Menu selector */}
-      <div className="border-4 border-giri-black bg-giri-white p-4 shadow-brutal">
-        <label className="mb-2 block text-sm font-black uppercase tracking-wider text-gray-500">
-          Pilih Menu Item
+      <div className="border-3 border-giri-black bg-giri-white p-4 shadow-brutal">
+        <label className="mb-2 block text-sm font-black text-giri-mute">
+          Resep untuk menu
         </label>
         <select
           value={menuId}
           onChange={(e) => loadRecipes(e.target.value)}
-          className="brutal-input w-full border-4 border-giri-black bg-giri-white p-3 font-bold transition-shadow"
+          className="brutal-input w-full border-3 border-giri-black bg-giri-white p-3 font-bold transition-shadow"
         >
-          <option value="">— Pilih menu —</option>
+          <option value="">Pilih menu</option>
           {menuItems.map((item) => (
             <option key={item.id} value={item.id}>
               {item.name}
@@ -104,17 +104,17 @@ export function RecipeManager({
 
       {/* Recipe editor */}
       {selectedMenu && (
-        <div className="border-4 border-giri-black bg-giri-white shadow-brutal-lg">
+        <div className="border-3 border-giri-black bg-giri-white shadow-brutal-lg">
           {/* Header */}
-          <div className="border-b-4 border-giri-black bg-giri-bg p-4">
-            <h3 className="text-lg font-black uppercase">
+          <div className="border-b-3 border-giri-black bg-giri-bg p-4">
+            <h3 className="text-lg font-black">
               Resep untuk:{" "}
               <span className="text-giri-red">{selectedMenu.name}</span>
             </h3>
           </div>
 
           {/* Add ingredient row */}
-          <div className="border-b-4 border-dashed border-giri-black p-4">
+          <div className="border-b-3 border-giri-black p-4">
             <div className="grid gap-3 sm:grid-cols-[2fr_1fr_auto]">
               <IngredientCombobox
                 items={inventoryItems}
@@ -122,20 +122,20 @@ export function RecipeManager({
                 onChange={setIngredientId}
               />
               <div>
-                <label className="mb-1 block text-xs font-black uppercase text-gray-500">
+                <label className="mb-1 block text-xs font-black text-giri-mute">
                   Jumlah
                 </label>
                 <input
                   type="number"
                   value={qty}
                   onChange={(e) => setQty(Number(e.target.value))}
-                  className="brutal-input w-full border-4 border-giri-black p-2 font-bold transition-shadow"
+                  className="brutal-input w-full border-3 border-giri-black p-2 font-bold transition-shadow"
                 />
               </div>
               <div className="flex items-end">
                 <button
                   onClick={add}
-                  className="flex items-center gap-2 border-4 border-giri-black bg-giri-red px-4 py-2 font-black uppercase text-giri-white shadow-brutal-sm transition-all hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
+                  className="flex items-center gap-2 border-3 border-giri-black bg-giri-yellow px-4 py-2 font-black text-giri-black shadow-brutal-sm transition-transform active:translate-x-[3px] active:translate-y-[3px] active:shadow-none"
                 >
                   <Plus size={14} strokeWidth={3} />
                   Tambah
@@ -147,13 +147,13 @@ export function RecipeManager({
           {/* Recipe table */}
           <div className="p-4">
             {recipes.length === 0 ? (
-              <p className="py-6 text-center text-sm font-medium text-gray-400">
+              <p className="py-6 text-center text-sm font-medium text-giri-mute">
                 Belum ada bahan. Tambahkan di atas.
               </p>
             ) : (
               <>
                 {/* Header — desktop */}
-                <div className="hidden border-b-4 border-giri-black pb-2 text-xs font-black uppercase tracking-widest text-gray-500 md:grid md:grid-cols-[2fr_1fr_1fr_auto]">
+                <div className="hidden border-b-3 border-giri-black pb-2 text-xs font-black text-giri-mute md:grid md:grid-cols-[2fr_1fr_1fr_auto]">
                   <span>Bahan</span>
                   <span>Satuan</span>
                   <span>Jumlah</span>
@@ -164,12 +164,12 @@ export function RecipeManager({
                   return (
                     <div
                       key={recipe.id}
-                      className="grid grid-cols-1 items-center gap-2 border-b-2 border-dashed border-giri-black py-3 md:grid-cols-[2fr_1fr_1fr_auto]"
+                      className="grid grid-cols-1 items-center gap-2 border-b-2 border-giri-black py-3 md:grid-cols-[2fr_1fr_1fr_auto]"
                     >
                       <span className="font-bold">
                         {inv?.name ?? "Bahan"}
                       </span>
-                      <span className="text-sm text-gray-600">
+                      <span className="text-sm text-giri-mute">
                         {inv?.unit ?? "—"}
                       </span>
                       <span>
@@ -180,7 +180,7 @@ export function RecipeManager({
                       <div className="flex md:justify-end">
                         <button
                           onClick={() => remove(recipe.id)}
-                          className="flex h-8 items-center gap-1 border-2 border-giri-black bg-giri-red px-3 text-xs font-black uppercase text-giri-white shadow-brutal-sm transition-all hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none"
+                          className="flex h-8 items-center gap-1 border-2 border-giri-black bg-giri-yellow px-3 text-xs font-black text-giri-black shadow-brutal-sm transition-transform active:translate-x-[3px] active:translate-y-[3px] active:shadow-none"
                         >
                           <Trash2 size={12} />
                           Hapus

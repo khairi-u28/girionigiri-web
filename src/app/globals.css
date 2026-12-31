@@ -1,279 +1,57 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@700;900&display=swap");
 @import "tailwindcss";
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
+@import "./brand.css" layer(components);
 
-@custom-variant dark (&:is(.dark *));
+/* Brand tokens. Rules: docs/production/09-brand-identity.md */
+@theme {
+  --color-giri-red: #d4200f;
+  --color-giri-black: #000000;
+  --color-giri-white: #ffffff;
+  --color-giri-yellow: #ffd23f;
+  --color-giri-bg: #f2f2f2;
+  --color-giri-off: #e6e6e6;
+  --color-giri-mute: #4a4a4a;
+
+  /* A hard shadow means "press me". */
+  --shadow-brutal-sm: 3px 3px 0 0 #000;
+  --shadow-brutal: 4px 4px 0 0 #000;
+  --shadow-brutal-lg: 4px 4px 0 0 #000;
+}
 
 @theme inline {
-  --color-giri-red: #A90402;
-  --color-giri-black: #2b2b2b;
-  --color-giri-white: #ffffff;
-  --color-giri-yellow: #FFDE59;
-  --color-giri-blue: #4ECDC4;
-  --color-giri-bg: #f4f4f0;
-
-  --shadow-brutal-sm: 2px 2px 0px 0px #2b2b2b;
-  --shadow-brutal: 4px 4px 0px 0px #2b2b2b;
-  --shadow-brutal-lg: 8px 8px 0px 0px #2b2b2b;
-  --shadow-brutal-red: 4px 4px 0px 0px #A90402;
-  --shadow-brutal-yellow: 4px 4px 0px 0px #FFDE59;
-  --shadow-brutal-white: 4px 4px 0px 0px #ffffff;
-  --shadow-brutal-blue: 8px 8px 0px 0px #4ECDC4;
-  --font-heading: var(--font-sans);
-  --font-sans: var(--font-sans);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
-  --color-foreground: var(--foreground);
-  --color-background: var(--background);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --font-sans: var(--font-zen), system-ui, sans-serif;
+  --font-display: var(--font-dela), var(--font-zen), sans-serif;
+  --font-sound: var(--font-reggae), sans-serif;
 }
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-body {
-  background-color: var(--color-giri-bg);
-  color: var(--color-giri-black);
-  font-family: "Inter", system-ui, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-h1, h2, h3, h4, h5, h6 {
-  font-family: "Inter", sans-serif;
-  font-weight: 800;
-}
-
-.font-heading {
-  font-family: "Inter", sans-serif;
-}
-
-.font-serif-jp {
-  font-family: "Noto Serif JP", serif;
-}
-
-.hero-text-shadow {
-  text-shadow: 4px 4px 0 var(--color-giri-black);
-}
-
-/* Selection */
-::selection {
-  background: var(--color-giri-red);
-  color: var(--color-giri-white);
-}
-
-/* Custom scrollbar — neo-brutalist */
-::-webkit-scrollbar {
-  width: 8px;
-}
-::-webkit-scrollbar-track {
-  background: var(--color-giri-bg);
-  border-left: 2px solid var(--color-giri-black);
-}
-::-webkit-scrollbar-thumb {
-  background: var(--color-giri-red);
-  border: 2px solid var(--color-giri-black);
-}
-::-webkit-scrollbar-thumb:hover {
-  background: var(--color-giri-black);
-}
-
-/* Marquee animation */
-@keyframes marquee {
-  0% { transform: translate(0, 0); }
-  100% { transform: translate(-100%, 0); }
-}
-.animate-marquee {
-  display: inline-block;
-  padding-left: 100%;
-  animation: marquee 15s linear infinite;
-}
-.marquee-container {
-  white-space: nowrap;
-  overflow: hidden;
-  box-sizing: border-box;
-}
-
-/* Pulse for live indicator */
-@keyframes pulse-dot {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.4; }
-}
-.animate-pulse-dot {
-  animation: pulse-dot 1.5s ease-in-out infinite;
-}
-
-/* Number input spinners hidden */
-input[type="number"]::-webkit-inner-spin-button,
-input[type="number"]::-webkit-outer-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-input[type="number"] {
-  -moz-appearance: textfield;
-}
-
-/* Neo-brutalist radio checked state */
-.brutal-radio:checked + div {
-  background-color: var(--color-giri-red);
-  color: white;
-  border-color: var(--color-giri-black);
-  box-shadow: 2px 2px 0px 0px var(--color-giri-black);
-}
-
-/* Admin toggle switch */
-.toggle-switch {
-  position: relative;
-  width: 56px;
-  height: 28px;
-  background: var(--color-giri-bg);
-  border: 3px solid var(--color-giri-black);
-  cursor: pointer;
-  transition: background 0.2s;
-}
-.toggle-switch.active {
-  background: var(--color-giri-blue);
-}
-.toggle-switch::after {
-  content: "";
-  position: absolute;
-  width: 18px;
-  height: 18px;
-  top: 2px;
-  left: 2px;
-  background: var(--color-giri-black);
-  transition: transform 0.2s;
-}
-.toggle-switch.active::after {
-  transform: translateX(28px);
-}
-
-/* Focus styles for inputs — neo-brutalist */
-.brutal-input:focus {
-  outline: none;
-  box-shadow: 4px 4px 0px 0px var(--color-giri-black);
-}
-
-:root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
-
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
-}
-
+/* Keep element rules in this layer: unlayered CSS overrides every Tailwind utility. */
 @layer base {
-  * {
-    @apply border-border outline-ring/50;
-  }
   body {
-    @apply bg-background text-foreground;
+    background: var(--color-giri-white);
+    color: var(--color-giri-black);
+    font-family: var(--font-sans);
+    font-weight: 500;
   }
-  html {
-    @apply font-sans;
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    /* Dela Gothic One has one weight; stop the browser from faking a bolder one. */
+    font-synthesis: none;
+    line-height: 1.15;
+    text-wrap: balance;
   }
+  button:not(:disabled), select, summary { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-giri-black); outline-offset: 3px; }
+  ::selection { background: var(--color-giri-red); color: var(--color-giri-white); }
+  input[type="number"] { appearance: textfield; }
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button { appearance: none; margin: 0; }
 }
 
-/* ── Receipt Print ── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* Receipt, 72 mm thermal paper */
 @media print {
   body * { visibility: hidden; }
   .receipt-printable, .receipt-printable * { visibility: visible; }
@@ -283,7 +61,7 @@ input[type="number"] {
     left: 0;
     top: 0;
     width: 72mm;
-    font-family: 'Courier New', Courier, monospace;
+    font-family: "Courier New", Courier, monospace;
     font-size: 10px;
     line-height: 1.4;
     color: #000;

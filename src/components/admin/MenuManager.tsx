@@ -1,9 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
-import { Pencil, Trash2, Plus } from "lucide-react";
+import { useState } from "react";
+import { Plus } from "lucide-react";
 import type { MenuItem } from "@/types";
+import { menuImage } from "@/lib/menu-images";
 import { formatRupiah } from "@/lib/utils";
 import {
   deleteMenuItem,
@@ -21,16 +22,10 @@ type FeedbackState = {
   text: string;
 };
 
-const categoryStyles: Record<NonNullable<MenuItem["category"]>, string> = {
-  onigiri: "bg-giri-yellow text-giri-black",
-  side_dish: "bg-giri-blue text-giri-black",
-  drink: "bg-gray-200 text-giri-black",
-};
-
 const categoryLabels: Record<NonNullable<MenuItem["category"]>, string> = {
   onigiri: "Onigiri",
-  side_dish: "Side Dish",
-  drink: "Drink",
+  side_dish: "Camilan",
+  drink: "Minuman",
 };
 
 export function MenuManager({ menuItems }: MenuManagerProps) {
@@ -45,16 +40,12 @@ export function MenuManager({ menuItems }: MenuManagerProps) {
   const [isActive, setIsActive] = useState(true);
   const [isHighlighted, setIsHighlighted] = useState(false);
   const [feedback, setFeedback] = useState<FeedbackState | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
+  const [syncedMenuItems, setSyncedMenuItems] = useState(menuItems);
+  if (syncedMenuItems !== menuItems) {
+    setSyncedMenuItems(menuItems);
     setItems(menuItems);
-  }, [menuItems]);
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => setIsLoading(false), 200);
-    return () => window.clearTimeout(timer);
-  }, []);
+  }
 
   function resetForm() {
     setShowForm(false);
@@ -71,6 +62,7 @@ export function MenuManager({ menuItems }: MenuManagerProps) {
   function beginEdit(item: MenuItem) {
     setEditingId(item.id);
     setShowForm(true);
+    window.scrollTo(0, 0);
     setName(item.name);
     setDescription(item.description ?? "");
     setPrice(item.price);
@@ -164,10 +156,10 @@ export function MenuManager({ menuItems }: MenuManagerProps) {
     <div className="space-y-4">
       {feedback && (
         <div
-          className={`border-4 p-3 font-bold ${
+          className={`border-3 p-3 font-bold ${
             feedback.type === "success"
               ? "border-giri-black bg-giri-yellow text-giri-black"
-              : "border-giri-red bg-[#ffeded] text-giri-red"
+              : "border-giri-red bg-giri-white text-giri-red"
           }`}
         >
           {feedback.text}
@@ -175,57 +167,50 @@ export function MenuManager({ menuItems }: MenuManagerProps) {
       )}
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 className="text-xl font-black uppercase text-giri-black">Menu Management</h2>
-          <p className="text-sm font-bold uppercase tracking-widest text-gray-500">
-            Kelola item menu untuk halaman pelanggan dan POS
-          </p>
-        </div>
-
         {!showForm && (
           <button
             type="button"
             onClick={() => setShowForm(true)}
-            className="flex items-center justify-center gap-2 border-4 border-giri-black bg-giri-yellow px-4 py-2 font-black uppercase shadow-brutal-sm transition-all hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
+            className="flex items-center justify-center gap-2 border-3 border-giri-black bg-giri-yellow px-4 py-2 font-black shadow-brutal-sm transition-transform active:translate-x-[3px] active:translate-y-[3px] active:shadow-none"
           >
             <Plus size={16} strokeWidth={3} />
-            Tambah Menu
+            Tambah menu
           </button>
         )}
       </div>
 
       {showForm && (
-        <div className="border-4 border-giri-black bg-giri-white p-4 shadow-brutal md:p-6">
-          <h3 className="mb-4 text-xl font-black uppercase">
-            {editingId ? "✏️ Edit Menu" : "➕ Tambah Menu"}
+        <div className="border-3 border-giri-black bg-giri-white p-4 shadow-brutal md:p-6">
+          <h3 className="mb-4 text-xl font-black">
+            {editingId ? "Ubah menu" : "Tambah menu"}
           </h3>
 
           <div className="grid gap-3 md:grid-cols-2">
             <div className="md:col-span-2">
-              <label className="mb-1 block text-xs font-black uppercase text-gray-500">
-                Nama Menu
+              <label className="mb-1 block text-xs font-black text-giri-mute">
+                Nama
               </label>
               <input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="brutal-input w-full border-4 border-giri-black p-2 font-medium transition-shadow"
+                className="brutal-input w-full border-3 border-giri-black p-2 font-medium transition-shadow"
               />
             </div>
 
             <div className="md:col-span-2">
-              <label className="mb-1 block text-xs font-black uppercase text-gray-500">
+              <label className="mb-1 block text-xs font-black text-giri-mute">
                 Deskripsi
               </label>
               <textarea
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 rows={3}
-                className="brutal-input w-full border-4 border-giri-black p-2 font-medium transition-shadow"
+                className="brutal-input w-full border-3 border-giri-black p-2 font-medium transition-shadow"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-black uppercase text-gray-500">
+              <label className="mb-1 block text-xs font-black text-giri-mute">
                 Harga
               </label>
               <input
@@ -233,18 +218,18 @@ export function MenuManager({ menuItems }: MenuManagerProps) {
                 min={0}
                 value={price}
                 onChange={(e) => setPrice(Number(e.target.value))}
-                className="brutal-input w-full border-4 border-giri-black p-2 font-medium transition-shadow"
+                className="brutal-input w-full border-3 border-giri-black p-2 font-medium transition-shadow"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-black uppercase text-gray-500">
+              <label className="mb-1 block text-xs font-black text-giri-mute">
                 Kategori
               </label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value as NonNullable<MenuItem["category"]>)}
-                className="brutal-input w-full border-4 border-giri-black bg-giri-white p-2 font-medium transition-shadow"
+                className="brutal-input w-full border-3 border-giri-black bg-giri-white p-2 font-medium transition-shadow"
               >
                 <option value="onigiri">Onigiri</option>
                 <option value="side_dish">Side Dish</option>
@@ -253,18 +238,18 @@ export function MenuManager({ menuItems }: MenuManagerProps) {
             </div>
 
             <div className="md:col-span-2">
-              <label className="mb-1 block text-xs font-black uppercase text-gray-500">
-                URL Gambar
+              <label className="mb-1 block text-xs font-black text-giri-mute">
+                Alamat gambar (opsional)
               </label>
               <input
                 value={imageUrl}
                 onChange={(e) => setImageUrl(e.target.value)}
                 placeholder="https://..."
-                className="brutal-input w-full border-4 border-giri-black p-2 font-medium transition-shadow"
+                className="brutal-input w-full border-3 border-giri-black p-2 font-medium transition-shadow"
               />
             </div>
 
-            <label className="flex items-center gap-2 border-4 border-giri-black bg-giri-bg px-3 py-2 font-bold text-giri-black">
+            <label className="flex items-center gap-2 border-3 border-giri-black bg-giri-bg px-3 py-2 font-bold text-giri-black">
               <input
                 type="checkbox"
                 checked={isActive}
@@ -274,7 +259,7 @@ export function MenuManager({ menuItems }: MenuManagerProps) {
               Aktif
             </label>
 
-            <label className="flex items-center gap-2 border-4 border-giri-black bg-giri-bg px-3 py-2 font-bold text-giri-black">
+            <label className="flex items-center gap-2 border-3 border-giri-black bg-giri-bg px-3 py-2 font-bold text-giri-black">
               <input
                 type="checkbox"
                 checked={isHighlighted}
@@ -288,163 +273,60 @@ export function MenuManager({ menuItems }: MenuManagerProps) {
               <button
                 type="button"
                 onClick={handleSave}
-                className="flex-1 border-4 border-giri-black bg-giri-red px-4 py-2 font-black uppercase text-giri-white shadow-brutal-sm transition-all hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
+                className="flex-1 border-3 border-giri-black bg-giri-yellow px-4 py-2 font-black text-giri-black shadow-brutal-sm transition-transform active:translate-x-[3px] active:translate-y-[3px] active:shadow-none"
               >
                 Simpan
               </button>
               <button
                 type="button"
                 onClick={resetForm}
-                className="border-4 border-giri-black bg-giri-bg px-4 py-2 font-black uppercase text-giri-black"
+                className="border-3 border-giri-black bg-giri-bg px-4 py-2 font-black text-giri-black"
               >
-                ✕ Batal
+                Batal
               </button>
             </div>
           </div>
         </div>
       )}
 
-      <div className="border-4 border-giri-black bg-giri-white shadow-brutal-lg">
-        <div className="hidden border-b-4 border-giri-black bg-giri-bg p-3 text-xs font-black uppercase tracking-widest text-gray-500 md:grid md:grid-cols-[72px_2fr_1fr_auto_auto_auto_auto]">
-          <span>Gambar</span>
-          <span>Menu</span>
-          <span>Harga</span>
-          <span>Aktif</span>
-          <span>Unggulan</span>
-          <span>Edit</span>
-          <span>Hapus</span>
-        </div>
-
-        {isLoading ? (
-          <div className="space-y-3 p-4">
-            {[1, 2, 3].map((row) => (
-              <div
-                key={row}
-                className="grid grid-cols-1 gap-3 rounded-sm border-2 border-dashed border-giri-black bg-giri-bg p-3 md:grid-cols-[72px_2fr_1fr_auto_auto_auto_auto] md:items-center"
-              >
-                <div className="h-12 w-12 animate-pulse rounded-sm border-2 border-giri-black bg-white" />
-                <div className="space-y-2">
-                  <div className="h-4 w-32 animate-pulse rounded bg-white" />
-                  <div className="h-3 w-48 animate-pulse rounded bg-white" />
-                </div>
-                <div className="h-4 w-20 animate-pulse rounded bg-white" />
-                <div className="h-8 w-20 animate-pulse rounded bg-white" />
-                <div className="h-8 w-20 animate-pulse rounded bg-white" />
-                <div className="h-8 w-8 animate-pulse rounded bg-white" />
-                <div className="h-8 w-8 animate-pulse rounded bg-white" />
+      {items.length === 0 ? (
+        <p className="bill">Belum ada menu. Tambahkan yang pertama supaya pelanggan bisa memesan.</p>
+      ) : (
+        <ul className="menu-list">
+          {items.map((item) => (
+            <li key={item.id} className={item.is_active ? "" : "off"}>
+              <Image src={menuImage(item)} alt="" width={160} height={160} />
+              <div>
+                <h3>{item.name}</h3>
+                <p>
+                  <b>{formatRupiah(item.price)}</b>, {categoryLabels[item.category ?? "onigiri"]}
+                  {!item.is_active && ", tidak dijual"}
+                </p>
+                {item.description && <p className="text-giri-mute">{item.description}</p>}
               </div>
-            ))}
-          </div>
-        ) : items.length === 0 ? (
-          <div className="px-4 py-10 text-center">
-            <div className="mx-auto max-w-md border-4 border-giri-black bg-giri-bg p-6 shadow-brutal-sm">
-              <p className="text-3xl">🍙</p>
-              <h3 className="mt-3 text-lg font-black uppercase text-giri-black">
-                Belum ada menu
-              </h3>
-              <p className="mt-2 text-sm font-medium text-gray-600">
-                Tambahkan menu pertama agar halaman pelanggan dan POS bisa menampilkan item baru.
-              </p>
-              <button
-                type="button"
-                onClick={() => setShowForm(true)}
-                className="mt-4 inline-flex items-center justify-center gap-2 border-4 border-giri-black bg-giri-yellow px-4 py-2 font-black uppercase shadow-brutal-sm transition-all hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
-              >
-                <Plus size={16} strokeWidth={3} />
-                Tambah Menu
-              </button>
-            </div>
-          </div>
-        ) : (
-          items.map((item) => {
-            const categoryKey = item.category ?? "onigiri";
-            const badgeClass = categoryStyles[categoryKey as keyof typeof categoryStyles] ?? categoryStyles.onigiri;
-
-            return (
-              <div
-                key={item.id}
-                className="grid grid-cols-1 gap-3 border-b-2 border-dashed border-giri-black p-3 md:grid-cols-[72px_2fr_1fr_auto_auto_auto_auto] md:items-center"
-              >
-                <div className="flex items-center justify-center">
-                  {item.image_url ? (
-                    <Image
-                      src={item.image_url}
-                      alt={item.name}
-                      width={48}
-                      height={48}
-                      className="h-12 w-12 rounded-sm border-2 border-giri-black object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-12 w-12 items-center justify-center border-2 border-giri-black bg-giri-yellow text-2xl">
-                      🍙
-                    </div>
-                  )}
-                </div>
-
-                <div>
-                  <p className="font-black uppercase text-giri-black">{item.name}</p>
-                  <p className="mt-1 text-sm text-gray-600">{item.description || "—"}</p>
-                  <span
-                    className={`mt-2 inline-flex border-2 border-giri-black px-2 py-1 text-[11px] font-black uppercase ${badgeClass}`}
-                  >
-                    {categoryLabels[categoryKey as keyof typeof categoryLabels] ?? categoryKey}
-                  </span>
-                </div>
-
-                <div className="font-bold text-giri-red">{formatRupiah(item.price)}</div>
-
-                <div>
-                  <button
-                    type="button"
-                    onClick={() => handleToggleActive(item.id, !item.is_active)}
-                    className={`border-2 border-giri-black px-3 py-1 text-xs font-black uppercase shadow-brutal-sm ${
-                      item.is_active
-                        ? "bg-giri-yellow text-giri-black"
-                        : "bg-giri-bg text-giri-black"
-                    }`}
-                  >
-                    {item.is_active ? "Aktif" : "Nonaktif"}
-                  </button>
-                </div>
-
-                <div>
-                  <button
-                    type="button"
-                    onClick={() => handleToggleHighlighted(item.id, !item.is_highlighted)}
-                    className={`border-2 border-giri-black px-3 py-1 text-xs font-black uppercase shadow-brutal-sm ${
-                      item.is_highlighted
-                        ? "bg-giri-yellow text-giri-black"
-                        : "bg-giri-bg text-giri-black"
-                    }`}
-                  >
-                    ⭐ {item.is_highlighted ? "Ya" : "Tidak"}
-                  </button>
-                </div>
-
-                <div>
-                  <button
-                    type="button"
-                    onClick={() => beginEdit(item)}
-                    className="flex h-8 w-8 items-center justify-center border-2 border-giri-black bg-giri-yellow text-giri-black shadow-brutal-sm transition-all hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none"
-                  >
-                    <Pencil size={12} />
-                  </button>
-                </div>
-
-                <div>
-                  <button
-                    type="button"
-                    onClick={() => handleDelete(item.id)}
-                    className="flex h-8 w-8 items-center justify-center border-2 border-giri-black bg-giri-red text-giri-white shadow-brutal-sm transition-all hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none"
-                  >
-                    <Trash2 size={12} />
-                  </button>
-                </div>
+              <div className="acts">
+                <button type="button" className="chip" aria-pressed={item.is_active} onClick={() => handleToggleActive(item.id, !item.is_active)}>
+                  Dijual
+                </button>
+                <button
+                  type="button"
+                  className="chip"
+                  aria-pressed={item.is_highlighted}
+                  onClick={() => handleToggleHighlighted(item.id, !item.is_highlighted)}
+                >
+                  Unggulan
+                </button>
+                <button type="button" className="link" aria-label={`Ubah ${item.name}`} onClick={() => beginEdit(item)}>
+                  Ubah
+                </button>
+                <button type="button" className="link text-giri-red" aria-label={`Hapus ${item.name}`} onClick={() => handleDelete(item.id)}>
+                  Hapus
+                </button>
               </div>
-            );
-          })
-        )}
-      </div>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

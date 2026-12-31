@@ -60,10 +60,10 @@ export function InventoryTable({ items }: InventoryTableProps) {
       {/* Feedback */}
       {feedback && (
         <div
-          className={`border-4 p-3 font-bold ${
+          className={`border-3 p-3 font-bold ${
             feedback.type === "success"
               ? "border-giri-black bg-giri-yellow text-giri-black"
-              : "border-giri-red bg-[#ffeded] text-giri-red"
+              : "border-giri-red bg-giri-white text-giri-red"
           }`}
         >
           {feedback.text}
@@ -72,56 +72,56 @@ export function InventoryTable({ items }: InventoryTableProps) {
 
       {/* Add / Edit form */}
       {showForm && (
-        <div className="border-4 border-giri-black bg-giri-white p-4 shadow-brutal md:p-6">
-          <h3 className="mb-4 text-xl font-black uppercase">
-            {editingId ? "✏️ Edit Bahan" : "➕ Tambah Bahan"}
+        <div className="border-3 border-giri-black bg-giri-white p-4 shadow-brutal md:p-6">
+          <h3 className="mb-4 text-xl font-black">
+            {editingId ? "Ubah bahan" : "Tambah bahan"}
           </h3>
           <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-4">
             <div>
-              <label className="mb-1 block text-xs font-black uppercase text-gray-500">
-                Nama Bahan
+              <label className="mb-1 block text-xs font-black text-giri-mute">
+                Nama bahan
               </label>
               <input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Nori, beras, dst."
-                className="brutal-input w-full border-4 border-giri-black p-2 font-medium transition-shadow"
+                className="brutal-input w-full border-3 border-giri-black p-2 font-medium transition-shadow"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-black uppercase text-gray-500">
+              <label className="mb-1 block text-xs font-black text-giri-mute">
                 Satuan
               </label>
               <input
                 value={unit}
                 onChange={(e) => setUnit(e.target.value)}
                 placeholder="kg, pcs, liter"
-                className="brutal-input w-full border-4 border-giri-black p-2 font-medium transition-shadow"
+                className="brutal-input w-full border-3 border-giri-black p-2 font-medium transition-shadow"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-black uppercase text-gray-500">
+              <label className="mb-1 block text-xs font-black text-giri-mute">
                 Stok
               </label>
               <input
                 value={stockQty}
                 onChange={(e) => setStockQty(Number(e.target.value))}
                 type="number"
-                className="brutal-input w-full border-4 border-giri-black p-2 font-medium transition-shadow"
+                className="brutal-input w-full border-3 border-giri-black p-2 font-medium transition-shadow"
               />
             </div>
             <div className="flex items-end gap-2">
               <button
                 onClick={save}
-                className="flex-1 border-4 border-giri-black bg-giri-red px-4 py-2 font-black uppercase text-giri-white shadow-brutal-sm transition-all hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
+                className="flex-1 border-3 border-giri-black bg-giri-yellow px-4 py-2 font-black text-giri-black shadow-brutal-sm transition-transform active:translate-x-[3px] active:translate-y-[3px] active:shadow-none"
               >
                 Simpan
               </button>
               <button
                 onClick={resetForm}
-                className="border-4 border-giri-black bg-giri-bg px-3 py-2 font-black uppercase text-giri-black"
+                className="border-3 border-giri-black bg-giri-bg px-3 py-2 font-black text-giri-black"
               >
-                ✕
+                Batal
               </button>
             </div>
           </div>
@@ -133,30 +133,30 @@ export function InventoryTable({ items }: InventoryTableProps) {
         <div className="relative flex-1">
           <Search
             size={16}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-giri-mute"
           />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Cari bahan..."
-            className="brutal-input w-full border-4 border-giri-black p-2 pl-10 font-medium transition-shadow"
+            className="brutal-input w-full border-3 border-giri-black p-2 pl-10 font-medium transition-shadow"
           />
         </div>
         {!showForm && (
           <button
             onClick={() => setShowForm(true)}
-            className="flex items-center justify-center gap-2 border-4 border-giri-black bg-giri-yellow px-4 py-2 font-black uppercase shadow-brutal-sm transition-all hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none"
+            className="flex items-center justify-center gap-2 border-3 border-giri-black bg-giri-yellow px-4 py-2 font-black shadow-brutal-sm transition-transform active:translate-x-[3px] active:translate-y-[3px] active:shadow-none"
           >
             <Plus size={16} strokeWidth={3} />
-            Tambah Bahan
+            Tambah bahan
           </button>
         )}
       </div>
 
       {/* Table */}
-      <div className="border-4 border-giri-black bg-giri-white shadow-brutal-lg">
+      <div className="border-3 border-giri-black bg-giri-white shadow-brutal-lg">
         {/* Header row — desktop */}
-        <div className="hidden border-b-4 border-giri-black bg-giri-bg p-3 text-xs font-black uppercase tracking-widest text-gray-500 md:grid md:grid-cols-[2fr_1fr_1fr_auto]">
+        <div className="hidden border-b-3 border-giri-black bg-giri-bg p-3 text-xs font-black text-giri-mute md:grid md:grid-cols-[2fr_1fr_1fr_auto]">
           <span>Nama</span>
           <span>Satuan</span>
           <span>Stok</span>
@@ -164,24 +164,24 @@ export function InventoryTable({ items }: InventoryTableProps) {
         </div>
 
         {filtered.length === 0 ? (
-          <p className="py-8 text-center text-sm font-medium text-gray-400">
-            Tidak ada data
+          <p className="py-8 text-center text-sm font-medium text-giri-mute">
+            Belum ada bahan di sini.
           </p>
         ) : (
           filtered.map((item) => (
             <div
               key={item.id}
-              className="grid grid-cols-1 items-center gap-2 border-b-2 border-dashed border-giri-black p-3 md:grid-cols-[2fr_1fr_1fr_auto]"
+              className="grid grid-cols-1 items-center gap-2 border-b-2 border-giri-black p-3 md:grid-cols-[2fr_1fr_1fr_auto]"
             >
               <span className="font-bold">{item.name}</span>
-              <span className="text-sm text-gray-600">
-                <span className="text-xs font-bold text-gray-400 md:hidden">
+              <span className="text-sm text-giri-mute">
+                <span className="text-xs font-bold text-giri-mute md:hidden">
                   Satuan:{" "}
                 </span>
                 {item.unit ?? "—"}
               </span>
               <span className="text-sm">
-                <span className="text-xs font-bold text-gray-400 md:hidden">
+                <span className="text-xs font-bold text-giri-mute md:hidden">
                   Stok:{" "}
                 </span>
                 <span className="inline-block border-2 border-giri-black bg-giri-yellow px-2 py-0.5 text-xs font-black">
@@ -197,7 +197,7 @@ export function InventoryTable({ items }: InventoryTableProps) {
                     setStockQty(item.stock_qty);
                     setShowForm(true);
                   }}
-                  className="flex h-8 w-8 items-center justify-center border-2 border-giri-black bg-giri-yellow text-giri-black shadow-brutal-sm transition-all hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none"
+                  className="flex h-11 w-11 items-center justify-center border-2 border-giri-black bg-giri-yellow text-giri-black shadow-brutal-sm transition-transform active:translate-x-[3px] active:translate-y-[3px] active:shadow-none"
                 >
                   <Pencil size={12} />
                 </button>
@@ -212,7 +212,7 @@ export function InventoryTable({ items }: InventoryTableProps) {
                         text: "Bahan berhasil dihapus.",
                       });
                   }}
-                  className="flex h-8 w-8 items-center justify-center border-2 border-giri-black bg-giri-red text-giri-white shadow-brutal-sm transition-all hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none"
+                  className="flex h-11 w-11 items-center justify-center border-2 border-giri-black bg-giri-red text-giri-white shadow-brutal-sm transition-transform active:translate-x-[3px] active:translate-y-[3px] active:shadow-none"
                 >
                   <Trash2 size={12} />
                 </button>

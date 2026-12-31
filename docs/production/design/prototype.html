@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Giri-giri Onigiri: prototipe desain</title>
+<!-- Prototype only. Nothing is sent or saved. The rules behind it are in ../07-design.md. -->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* ---------- Tokens ---------- */
+:root {
+  --ink: #1b211a;         /* nori: text, lines, selected */
+  --rice: #fdfcf8;        /* content surfaces */
+  --table: #f6e7c1;       /* page: kinako, roasted soybean flour */
+  --red: #922b1c;         /* bengara. The one main action on white */
+  --yellow: #e2ae3f;      /* karashi. Time, and the main action on nori */
+  --leaf: #3f5e2f;        /* matcha. Paid, done */
+  --cook: #9cc2b4;        /* celadon. Status "Dimasak" only */
+  --mute: #4f564b;
+  --error-bg: #f9e4de;
+  --hair: color-mix(in srgb, var(--table), var(--ink) 14%); --off: #85877c;
+
+  --display: "Dela Gothic One", "Arial Black", sans-serif;
+  --text: "Zen Kaku Gothic New", system-ui, sans-serif;
+
+  --fs-xs: .8125rem; --fs-sm: .875rem; --fs-md: 1rem; --fs-lg: 1.125rem;
+  --fs-xl: 1.375rem; --fs-2xl: 1.75rem; --fs-hero: 2.125rem;
+
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+  --line: 2px;
+  --press: 3px;           /* shadow depth. A shadow means "you can press this". */
+  --tap: 48px;
+  --fast: 90ms; --base: 180ms; --slow: 320ms;
+  --out: cubic-bezier(.2, .9, .3, 1);
+}
+/* Page colours to compare. Kinako is the default. */
+:root[data-bg=wasabi] { --table: #e6efcb; }
+:root[data-bg=ume] { --table: #f8e0d6; }
+:root[data-bg=nasi] { --table: #f6f5ef; }
+/* The first palette, kept for comparison */
+:root[data-tone=asli] { --ink: #000; --rice: #fff; --table: #e9ebec; --red: #a90402; --yellow: #ffde59; --leaf: #0b6b3a; --cook: #4ecdc4; --mute: #54585b; --error-bg: #ffe9e8; --hair: #c9cdcf; --off: #9a9ea1; }
+@media (min-width: 900px) {
+  :root { --fs-xl: 1.5rem; --fs-2xl: 2.25rem; --fs-hero: 4rem; --press: 4px; }
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+body, h1, h2, h3, p, ul, fieldset, figure { margin: 0; padding: 0; }
+ul { list-style: none; } fieldset { border: 0; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { background: var(--table); color: var(--ink); font: 500 var(--fs-md)/1.5 var(--text); font-variant-numeric: tabular-nums; }
+h1, h2, h3, .display { font-family: var(--display); font-weight: 400; line-height: 1.15; letter-spacing: -.01em; font-variant-numeric: normal; }
+h2 { font-size: var(--fs-xl); }
+img { display: block; width: 100%; height: 100%; object-fit: cover; background: var(--table); }
+button, input, textarea { font: inherit; color: inherit; border-radius: 0; }
+button { cursor: pointer; background: none; border: 0; padding: 0; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.on-nori :focus-visible, .nori :focus-visible { outline-color: var(--yellow); }
+.mute { color: var(--mute); } .small { font-size: var(--fs-sm); } .strong { font-weight: 900; }
+[hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* ---------- Motifs ----------
+   Each one has a job: seigaiha = the shop, karakusa = your parcel, shippou = money.
+   Flat, one tone away from its background, and that tone always moves away from the text colour. */
+.motif { position: relative; isolation: isolate; }
+.motif::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--tone); -webkit-mask: var(--tile) 0 0 / var(--size); mask: var(--tile) 0 0 / var(--size); }
+.seigaiha { --tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='20' viewBox='0 0 40 20' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M-36.5 -19.5A19 19 0 0 1 -3.5 -19.5M-30.1 -17.3A12.5 12.5 0 0 1 -9.9 -17.3M-25.2 -13A6 6 0 0 1 -14.8 -13M3.5 -19.5A19 19 0 0 1 36.5 -19.5M9.9 -17.3A12.5 12.5 0 0 1 30.1 -17.3M14.8 -13A6 6 0 0 1 25.2 -13M43.5 -19.5A19 19 0 0 1 76.5 -19.5M49.9 -17.3A12.5 12.5 0 0 1 70.1 -17.3M54.8 -13A6 6 0 0 1 65.2 -13M83.5 -19.5A19 19 0 0 1 119 -10M89.9 -17.3A12.5 12.5 0 0 1 112.5 -10M94.8 -13A6 6 0 0 1 106 -10M-59 0A19 19 0 0 1 -23.5 -9.5M-52.5 0A12.5 12.5 0 0 1 -29.9 -7.3M-46 0A6 6 0 0 1 -34.8 -3M-16.5 -9.5A19 19 0 0 1 16.5 -9.5M-10.1 -7.3A12.5 12.5 0 0 1 10.1 -7.3M-5.2 -3A6 6 0 0 1 5.2 -3M23.5 -9.5A19 19 0 0 1 56.5 -9.5M29.9 -7.3A12.5 12.5 0 0 1 50.1 -7.3M34.8 -3A6 6 0 0 1 45.2 -3M63.5 -9.5A19 19 0 0 1 96.5 -9.5M69.9 -7.3A12.5 12.5 0 0 1 90.1 -7.3M74.8 -3A6 6 0 0 1 85.2 -3M-36.5 0.5A19 19 0 0 1 -3.5 0.5M-30.1 2.7A12.5 12.5 0 0 1 -9.9 2.7M-25.2 7A6 6 0 0 1 -14.8 7M3.5 0.5A19 19 0 0 1 36.5 0.5M9.9 2.7A12.5 12.5 0 0 1 30.1 2.7M14.8 7A6 6 0 0 1 25.2 7M43.5 0.5A19 19 0 0 1 76.5 0.5M49.9 2.7A12.5 12.5 0 0 1 70.1 2.7M54.8 7A6 6 0 0 1 65.2 7M83.5 0.5A19 19 0 0 1 119 10M89.9 2.7A12.5 12.5 0 0 1 112.5 10M94.8 7A6 6 0 0 1 106 10M-59 20A19 19 0 0 1 -23.5 10.5M-52.5 20A12.5 12.5 0 0 1 -29.9 12.7M-46 20A6 6 0 0 1 -34.8 17M-16.5 10.5A19 19 0 0 1 16.5 10.5M-10.1 12.7A12.5 12.5 0 0 1 10.1 12.7M-5.2 17A6 6 0 0 1 5.2 17M23.5 10.5A19 19 0 0 1 56.5 10.5M29.9 12.7A12.5 12.5 0 0 1 50.1 12.7M34.8 17A6 6 0 0 1 45.2 17M63.5 10.5A19 19 0 0 1 96.5 10.5M69.9 12.7A12.5 12.5 0 0 1 90.1 12.7M74.8 17A6 6 0 0 1 85.2 17M-36.5 20.5A19 19 0 0 1 -3.5 20.5M-30.1 22.7A12.5 12.5 0 0 1 -9.9 22.7M-25.2 27A6 6 0 0 1 -14.8 27M3.5 20.5A19 19 0 0 1 36.5 20.5M9.9 22.7A12.5 12.5 0 0 1 30.1 22.7M14.8 27A6 6 0 0 1 25.2 27M43.5 20.5A19 19 0 0 1 76.5 20.5M49.9 22.7A12.5 12.5 0 0 1 70.1 22.7M54.8 27A6 6 0 0 1 65.2 27M83.5 20.5A19 19 0 0 1 119 30M89.9 22.7A12.5 12.5 0 0 1 112.5 30M94.8 27A6 6 0 0 1 106 30M-59 40A19 19 0 0 1 -23.5 30.5M-52.5 40A12.5 12.5 0 0 1 -29.9 32.7M-46 40A6 6 0 0 1 -34.8 37M-16.5 30.5A19 19 0 0 1 16.5 30.5M-10.1 32.7A12.5 12.5 0 0 1 10.1 32.7M-5.2 37A6 6 0 0 1 5.2 37M23.5 30.5A19 19 0 0 1 56.5 30.5M29.9 32.7A12.5 12.5 0 0 1 50.1 32.7M34.8 37A6 6 0 0 1 45.2 37M63.5 30.5A19 19 0 0 1 96.5 30.5M69.9 32.7A12.5 12.5 0 0 1 90.1 32.7M74.8 37A6 6 0 0 1 85.2 37'/%3E%3C/svg%3E"); --size: 48px 24px; --tone: color-mix(in srgb, var(--red), #000 26%); }
+.karakusa { --tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='72' viewBox='0 0 96 72'%3E%3Cpath fill='none' stroke='%23000' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round' d='M-144 11L-140 11.2L-136 11.9L-132 13.1L-128 14.5L-124 16.2L-120 18L-116 19.8L-112 21.5L-108 22.9L-104 24.1L-100 24.8L-96 25L-92 24.8L-88 24.1L-84 22.9L-80 21.5L-76 19.8L-72 18L-68 16.2L-64 14.5L-60 13.1L-56 11.9L-52 11.2L-48 11L-44 11.2L-40 11.9L-36 13.1L-32 14.5L-28 16.2L-24 18L-20 19.8L-16 21.5L-12 22.9L-8 24.1L-4 24.8L0 25L4 24.8L8 24.1L12 22.9L16 21.5L20 19.8L24 18L28 16.2L32 14.5L36 13.1L40 11.9L44 11.2L48 11M-144 54L-140 52.2L-136 50.5L-132 49.1L-128 47.9L-124 47.2L-120 47L-116 47.2L-112 47.9L-108 49.1L-104 50.5L-100 52.2L-96 54L-92 55.8L-88 57.5L-84 58.9L-80 60.1L-76 60.8L-72 61L-68 60.8L-64 60.1L-60 58.9L-56 57.5L-52 55.8L-48 54L-44 52.2L-40 50.5L-36 49.1L-32 47.9L-28 47.2L-24 47L-20 47.2L-16 47.9L-12 49.1L-8 50.5L-4 52.2L0 54L4 55.8L8 57.5L12 58.9L16 60.1L20 60.8L24 61L28 60.8L32 60.1L36 58.9L40 57.5L44 55.8L48 54M72 -25L74.5 -24.6L76.8 -23.8L79 -22.6L80.8 -21.1L82.4 -19.3L83.6 -17.3L84.5 -15.1L84.9 -12.8L84.9 -10.6L84.6 -8.4L83.8 -6.3L82.8 -4.4L81.4 -2.7L79.8 -1.4L78 -0.3L76.1 0.4L74.1 0.8L72.1 0.8L70.2 0.4L68.4 -0.2L66.8 -1.2L65.4 -2.4L64.2 -3.8L63.3 -5.3L62.7 -7L62.4 -8.7L62.5 -10.3L62.8 -12L63.4 -13.5L64.2 -14.8L65.2 -16L66.4 -16.9L67.7 -17.6L69.1 -18L70.5 -18.2L71.8 -18.1L73.1 -17.8L74.3 -17.3L75.3 -16.6L76.2 -15.8L76.9 -14.8L77.4 -13.8L77.6 -12.7L77.7 -11.7L77.5 -10.7L77.2 -9.7L76.8 -8.9L76.2 -8.2L75.5 -7.7L74.8 -7.4L74.1 -7.2L73.3 -7.1L72.7 -7.3L72.1 -7.6L71.6 -8L71.4 -8.6M-48 11L-44 11.2L-40 11.9L-36 13.1L-32 14.5L-28 16.2L-24 18L-20 19.8L-16 21.5L-12 22.9L-8 24.1L-4 24.8L0 25L4 24.8L8 24.1L12 22.9L16 21.5L20 19.8L24 18L28 16.2L32 14.5L36 13.1L40 11.9L44 11.2L48 11L52 11.2L56 11.9L60 13.1L64 14.5L68 16.2L72 18L76 19.8L80 21.5L84 22.9L88 24.1L92 24.8L96 25L100 24.8L104 24.1L108 22.9L112 21.5L116 19.8L120 18L124 16.2L128 14.5L132 13.1L136 11.9L140 11.2L144 11M0 25L2.5 24.6L4.8 23.8L7 22.6L8.8 21.1L10.4 19.3L11.6 17.3L12.5 15.1L12.9 12.8L12.9 10.6L12.6 8.4L11.8 6.3L10.8 4.4L9.4 2.7L7.8 1.4L6 0.3L4.1 -0.4L2.1 -0.8L0.1 -0.8L-1.8 -0.4L-3.6 0.2L-5.2 1.2L-6.6 2.4L-7.8 3.8L-8.7 5.3L-9.3 7L-9.6 8.7L-9.5 10.3L-9.2 12L-8.6 13.5L-7.8 14.8L-6.8 16L-5.6 16.9L-4.3 17.6L-2.9 18L-1.5 18.2L-0.2 18.1L1.1 17.8L2.3 17.3L3.3 16.6L4.2 15.8L4.9 14.8L5.4 13.8L5.6 12.7L5.7 11.7L5.5 10.7L5.2 9.7L4.8 8.9L4.2 8.2L3.5 7.7L2.8 7.4L2.1 7.2L1.3 7.1L0.7 7.3L0.1 7.6L-0.4 8L-0.6 8.6M48 11L50.5 11.4L52.8 12.2L55 13.4L56.8 14.9L58.4 16.7L59.6 18.7L60.5 20.9L60.9 23.2L60.9 25.4L60.6 27.6L59.8 29.7L58.8 31.6L57.4 33.3L55.8 34.6L54 35.7L52.1 36.4L50.1 36.8L48.1 36.8L46.2 36.4L44.4 35.8L42.8 34.8L41.4 33.6L40.2 32.2L39.3 30.7L38.7 29L38.4 27.3L38.5 25.7L38.8 24L39.4 22.5L40.2 21.2L41.2 20L42.4 19.1L43.7 18.4L45.1 18L46.5 17.8L47.8 17.9L49.1 18.2L50.3 18.7L51.3 19.4L52.2 20.2L52.9 21.2L53.4 22.2L53.6 23.3L53.7 24.3L53.5 25.3L53.2 26.3L52.8 27.1L52.2 27.8L51.5 28.3L50.8 28.6L50.1 28.8L49.3 28.9L48.7 28.7L48.1 28.4L47.6 28L47.4 27.4M-48 54L-44 52.2L-40 50.5L-36 49.1L-32 47.9L-28 47.2L-24 47L-20 47.2L-16 47.9L-12 49.1L-8 50.5L-4 52.2L0 54L4 55.8L8 57.5L12 58.9L16 60.1L20 60.8L24 61L28 60.8L32 60.1L36 58.9L40 57.5L44 55.8L48 54L52 52.2L56 50.5L60 49.1L64 47.9L68 47.2L72 47L76 47.2L80 47.9L84 49.1L88 50.5L92 52.2L96 54L100 55.8L104 57.5L108 58.9L112 60.1L116 60.8L120 61L124 60.8L128 60.1L132 58.9L136 57.5L140 55.8L144 54M24 61L26.5 60.6L28.8 59.8L31 58.6L32.8 57.1L34.4 55.3L35.6 53.3L36.5 51.1L36.9 48.8L36.9 46.6L36.6 44.4L35.8 42.3L34.8 40.4L33.4 38.7L31.8 37.4L30 36.3L28.1 35.6L26.1 35.2L24.1 35.2L22.2 35.6L20.4 36.2L18.8 37.2L17.4 38.4L16.2 39.8L15.3 41.3L14.7 43L14.4 44.7L14.5 46.3L14.8 48L15.4 49.5L16.2 50.8L17.2 52L18.4 52.9L19.7 53.6L21.1 54L22.5 54.2L23.8 54.1L25.1 53.8L26.3 53.3L27.3 52.6L28.2 51.8L28.9 50.8L29.4 49.8L29.6 48.7L29.7 47.7L29.5 46.7L29.2 45.7L28.8 44.9L28.2 44.2L27.5 43.7L26.8 43.4L26.1 43.2L25.3 43.1L24.7 43.3L24.1 43.6L23.6 44L23.4 44.6M72 47L74.5 47.4L76.8 48.2L79 49.4L80.8 50.9L82.4 52.7L83.6 54.7L84.5 56.9L84.9 59.2L84.9 61.4L84.6 63.6L83.8 65.7L82.8 67.6L81.4 69.3L79.8 70.6L78 71.7L76.1 72.4L74.1 72.8L72.1 72.8L70.2 72.4L68.4 71.8L66.8 70.8L65.4 69.6L64.2 68.2L63.3 66.7L62.7 65L62.4 63.3L62.5 61.7L62.8 60L63.4 58.5L64.2 57.2L65.2 56L66.4 55.1L67.7 54.4L69.1 54L70.5 53.8L71.8 53.9L73.1 54.2L74.3 54.7L75.3 55.4L76.2 56.2L76.9 57.2L77.4 58.2L77.6 59.3L77.7 60.3L77.5 61.3L77.2 62.3L76.8 63.1L76.2 63.8L75.5 64.3L74.8 64.6L74.1 64.8L73.3 64.9L72.7 64.7L72.1 64.4L71.6 64L71.4 63.4M0 97L2.5 96.6L4.8 95.8L7 94.6L8.8 93.1L10.4 91.3L11.6 89.3L12.5 87.1L12.9 84.8L12.9 82.6L12.6 80.4L11.8 78.3L10.8 76.4L9.4 74.7L7.8 73.4L6 72.3L4.1 71.6L2.1 71.2L0.1 71.2L-1.8 71.6L-3.6 72.2L-5.2 73.2L-6.6 74.4L-7.8 75.8L-8.7 77.3L-9.3 79L-9.6 80.7L-9.5 82.3L-9.2 84L-8.6 85.5L-7.8 86.8L-6.8 88L-5.6 88.9L-4.3 89.6L-2.9 90L-1.5 90.2L-0.2 90.1L1.1 89.8L2.3 89.3L3.3 88.6L4.2 87.8L4.9 86.8L5.4 85.8L5.6 84.7L5.7 83.7L5.5 82.7L5.2 81.7L4.8 80.9L4.2 80.2L3.5 79.7L2.8 79.4L2.1 79.2L1.3 79.1L0.7 79.3L0.1 79.6L-0.4 80L-0.6 80.6M48 11L52 11.2L56 11.9L60 13.1L64 14.5L68 16.2L72 18L76 19.8L80 21.5L84 22.9L88 24.1L92 24.8L96 25L100 24.8L104 24.1L108 22.9L112 21.5L116 19.8L120 18L124 16.2L128 14.5L132 13.1L136 11.9L140 11.2L144 11L148 11.2L152 11.9L156 13.1L160 14.5L164 16.2L168 18L172 19.8L176 21.5L180 22.9L184 24.1L188 24.8L192 25L196 24.8L200 24.1L204 22.9L208 21.5L212 19.8L216 18L220 16.2L224 14.5L228 13.1L232 11.9L236 11.2L240 11M96 25L98.5 24.6L100.8 23.8L103 22.6L104.8 21.1L106.4 19.3L107.6 17.3L108.5 15.1L108.9 12.8L108.9 10.6L108.6 8.4L107.8 6.3L106.8 4.4L105.4 2.7L103.8 1.4L102 0.3L100.1 -0.4L98.1 -0.8L96.1 -0.8L94.2 -0.4L92.4 0.2L90.8 1.2L89.4 2.4L88.2 3.8L87.3 5.3L86.7 7L86.4 8.7L86.5 10.3L86.8 12L87.4 13.5L88.2 14.8L89.2 16L90.4 16.9L91.7 17.6L93.1 18L94.5 18.2L95.8 18.1L97.1 17.8L98.3 17.3L99.3 16.6L100.2 15.8L100.9 14.8L101.4 13.8L101.6 12.7L101.7 11.7L101.5 10.7L101.2 9.7L100.8 8.9L100.2 8.2L99.5 7.7L98.8 7.4L98.1 7.2L97.3 7.1L96.7 7.3L96.1 7.6L95.6 8L95.4 8.6M48 54L52 52.2L56 50.5L60 49.1L64 47.9L68 47.2L72 47L76 47.2L80 47.9L84 49.1L88 50.5L92 52.2L96 54L100 55.8L104 57.5L108 58.9L112 60.1L116 60.8L120 61L124 60.8L128 60.1L132 58.9L136 57.5L140 55.8L144 54L148 52.2L152 50.5L156 49.1L160 47.9L164 47.2L168 47L172 47.2L176 47.9L180 49.1L184 50.5L188 52.2L192 54L196 55.8L200 57.5L204 58.9L208 60.1L212 60.8L216 61L220 60.8L224 60.1L228 58.9L232 57.5L236 55.8L240 54M96 97L98.5 96.6L100.8 95.8L103 94.6L104.8 93.1L106.4 91.3L107.6 89.3L108.5 87.1L108.9 84.8L108.9 82.6L108.6 80.4L107.8 78.3L106.8 76.4L105.4 74.7L103.8 73.4L102 72.3L100.1 71.6L98.1 71.2L96.1 71.2L94.2 71.6L92.4 72.2L90.8 73.2L89.4 74.4L88.2 75.8L87.3 77.3L86.7 79L86.4 80.7L86.5 82.3L86.8 84L87.4 85.5L88.2 86.8L89.2 88L90.4 88.9L91.7 89.6L93.1 90L94.5 90.2L95.8 90.1L97.1 89.8L98.3 89.3L99.3 88.6L100.2 87.8L100.9 86.8L101.4 85.8L101.6 84.7L101.7 83.7L101.5 82.7L101.2 81.7L100.8 80.9L100.2 80.2L99.5 79.7L98.8 79.4L98.1 79.2L97.3 79.1L96.7 79.3L96.1 79.6L95.6 80L95.4 80.6'/%3E%3Cg%3E%3Cpath transform='translate(21 -9) rotate(138)' d='M0 0C3-5 9-5 12 0C9 5 3 5 0 0Z'/%3E%3Cpath transform='translate(27 -9) rotate(42)' d='M0 0C3-5 9-5 12 0C9 5 3 5 0 0Z'/%3E%3Cpath transform='translate(-3 27) rotate(138)' d='M0 0C3-5 9-5 12 0C9 5 3 5 0 0Z'/%3E%3Cpath transform='translate(3 27) rotate(42)' d='M0 0C3-5 9-5 12 0C9 5 3 5 0 0Z'/%3E%3Cpath transform='translate(45 9) rotate(-138)' d='M0 0C3-5 9-5 12 0C9 5 3 5 0 0Z'/%3E%3Cpath transform='translate(51 9) rotate(-42)' d='M0 0C3-5 9-5 12 0C9 5 3 5 0 0Z'/%3E%3Cpath transform='translate(21 63) rotate(138)' d='M0 0C3-5 9-5 12 0C9 5 3 5 0 0Z'/%3E%3Cpath transform='translate(27 63) rotate(42)' d='M0 0C3-5 9-5 12 0C9 5 3 5 0 0Z'/%3E%3Cpath transform='translate(69 45) rotate(-138)' d='M0 0C3-5 9-5 12 0C9 5 3 5 0 0Z'/%3E%3Cpath transform='translate(75 45) rotate(-42)' d='M0 0C3-5 9-5 12 0C9 5 3 5 0 0Z'/%3E%3Cpath transform='translate(45 81) rotate(-138)' d='M0 0C3-5 9-5 12 0C9 5 3 5 0 0Z'/%3E%3Cpath transform='translate(51 81) rotate(-42)' d='M0 0C3-5 9-5 12 0C9 5 3 5 0 0Z'/%3E%3Cpath transform='translate(93 27) rotate(138)' d='M0 0C3-5 9-5 12 0C9 5 3 5 0 0Z'/%3E%3Cpath transform='translate(99 27) rotate(42)' d='M0 0C3-5 9-5 12 0C9 5 3 5 0 0Z'/%3E%3C/g%3E%3C/svg%3E"); --size: 80px 60px; --tone: color-mix(in srgb, var(--leaf), #fff 72%); background: var(--leaf); }
+.shippou { --tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='0' cy='0' r='18'/%3E%3Ccircle cx='36' cy='0' r='18'/%3E%3Ccircle cx='0' cy='36' r='18'/%3E%3Ccircle cx='36' cy='36' r='18'/%3E%3Ccircle cx='18' cy='18' r='18'/%3E%3Ccircle cx='18' cy='0' r='1.6' fill='%23000' stroke='none'/%3E%3Ccircle cx='0' cy='18' r='1.6' fill='%23000' stroke='none'/%3E%3Ccircle cx='36' cy='18' r='1.6' fill='%23000' stroke='none'/%3E%3Ccircle cx='18' cy='36' r='1.6' fill='%23000' stroke='none'/%3E%3C/svg%3E"); --size: 28px 28px; --tone: var(--yellow); background: var(--ink); }
+.strip { height: 30px; border-bottom: var(--line) solid var(--ink); }
+.pad > .strip:first-child { margin: calc(var(--s4) * -1) calc(var(--s4) * -1) var(--s4); }
+.block > .strip:first-child { margin: calc(var(--s5) * -1) calc(var(--s4) * -1) var(--s5); }
+.amount .strip { height: 28px; border: 0; margin: calc(var(--s5) * -1) calc(var(--s4) * -1) var(--s5); }
+.shore { height: 72px; background: var(--red); border-top: var(--line) solid var(--ink); }
+#s-menu .wrap { padding-bottom: var(--s6); }
+@media (max-width: 899px) { .guest:has(.cartbar.on) .shore { margin-bottom: 76px; } }
+@media (min-width: 900px) { .block > .strip:first-child { margin-inline: calc(var(--s5) * -1); } }
+
+/* ---------- Components ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s2);
+  min-height: var(--tap); padding: 0 var(--s5); border: var(--line) solid var(--ink);
+  background: var(--rice); font-weight: 900; box-shadow: var(--press) var(--press) 0 var(--ink);
+  transition: transform var(--fast), box-shadow var(--fast), background var(--fast);
+}
+.btn:active, .btn[aria-busy=true] { transform: translate(var(--press), var(--press)); box-shadow: 0 0 0 var(--ink); }
+.btn.main { background: var(--red); color: var(--rice); }
+.btn.wide { width: 100%; }
+.nori .btn.main, .on-nori .btn.main { background: var(--yellow); color: var(--ink); border-color: var(--yellow); box-shadow: none; }
+.nori .btn.main:active { transform: scale(.97); }
+.btn.done { background: var(--leaf); color: var(--rice); }
+.btn:disabled { background: var(--table); color: var(--mute); border-color: var(--mute); box-shadow: none; cursor: not-allowed; }
+.link { min-height: 44px; min-width: 44px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) { .btn:not(:disabled):hover { transform: translate(1px, 1px); box-shadow: calc(var(--press) - 1px) calc(var(--press) - 1px) 0 var(--ink); } .nori .btn.main:hover { box-shadow: none; transform: none; background: var(--rice); } }
+
+.dots { display: inline-flex; gap: 4px; } .dots i { width: 8px; height: 8px; background: currentColor; animation: blink 900ms steps(2, jump-none) infinite; }
+.dots i:nth-child(2) { animation-delay: 150ms; } .dots i:nth-child(3) { animation-delay: 300ms; }
+
+.card { background: var(--rice); border: var(--line) solid var(--ink); }
+.pad { padding: var(--s4); }
+.stack > * + * { margin-top: var(--s4); } .stack-lg > * + * { margin-top: var(--s5); }
+.row { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
+
+.tag { display: inline-block; padding: 1px var(--s2); font-size: var(--fs-xs); font-weight: 900; border: var(--line) solid var(--ink); background: var(--rice); white-space: nowrap; }
+.tag.new { background: var(--yellow); } .tag.cook { background: var(--cook); } .tag.paid { background: var(--leaf); color: var(--rice); border-color: var(--leaf); } .tag.check { background: var(--ink); color: var(--rice); }
+
+.stepper { display: inline-grid; grid-template-columns: 44px 32px 44px; align-items: center; background: var(--rice); color: var(--ink); height: 44px; }
+.stepper button { height: 44px; font-size: 1.375rem; font-weight: 900; line-height: 1; } .stepper button:active { background: var(--yellow); }
+.stepper button:disabled { color: var(--off); cursor: default; }
+.stepper output { text-align: center; font-weight: 900; overflow: hidden; }
+.tick { display: inline-block; animation: tick var(--base) var(--out); }
+
+.field > label, .field > .label { display: block; font-weight: 700; margin-bottom: var(--s1); }
+.field input, .field textarea { width: 100%; min-height: 52px; padding: var(--s3) var(--s4); background: var(--rice); border: var(--line) solid var(--ink); font-size: 1rem; }
+.field input:focus, .field textarea:focus { outline: 3px solid var(--yellow); outline-offset: 0; box-shadow: inset 0 -4px 0 var(--ink); }
+.field ::placeholder { color: var(--mute); }
+.field .hint { font-size: var(--fs-sm); color: var(--mute); margin-top: var(--s1); }
+.field .err { display: none; font-size: var(--fs-sm); font-weight: 700; color: var(--red); margin-top: var(--s1); }
+.field.bad input, .field.bad textarea { border-color: var(--red); background: var(--error-bg); } .field.bad .err { display: block; } .field.bad .hint { display: none; }
+
+.choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; gap: var(--s2); }
+.choice { position: relative; } .choice input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; margin: 0; }
+.choice span { display: flex; flex-direction: column; justify-content: center; min-height: 60px; padding: var(--s2) var(--s3); border: var(--line) solid var(--ink); background: var(--rice); line-height: 1.25; transition: background var(--fast), color var(--fast); }
+.choice b { font-weight: 900; } .choice small { font-size: var(--fs-xs); color: var(--mute); }
+.choice input:checked + span { background: var(--ink); color: var(--rice); } .choice input:checked + span small { color: #d5d8da; }
+.choice input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+.bone { background: var(--hair); animation: blink 1s steps(2, jump-none) infinite; }
+
+.toast { position: fixed; z-index: 60; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom)); transform: translate(-50%, 30px); opacity: 0; visibility: hidden; display: flex; align-items: center; gap: var(--s4); width: max-content; max-width: calc(100vw - 32px); padding: var(--s2) var(--s4); min-height: 48px; background: var(--ink); color: var(--rice); border: var(--line) solid var(--rice); font-weight: 700; transition: transform var(--base) var(--out), opacity var(--fast), visibility var(--base); }
+.toast.on { transform: translate(-50%, 0); opacity: 1; visibility: visible; } .toast button { color: var(--yellow); font-weight: 900; min-height: 44px; }
+
+/* ---------- Prototype switcher, not part of the design ---------- */
+.proto { display: flex; gap: var(--s4); padding: 6px var(--s4); background: #fff; border-bottom: 1px solid #bbb; font-size: var(--fs-xs); overflow-x: auto; white-space: nowrap; }
+.proto button { text-decoration: underline; } .proto a { color: #333; } .proto a[aria-current] { color: #000; font-weight: 900; text-decoration: none; }
+
+/* ---------- Guest ---------- */
+.screen { display: none; } .screen.on { display: block; animation: enter var(--base) var(--out); }
+.top { position: sticky; top: 0; z-index: 30; background: var(--rice); border-bottom: var(--line) solid var(--ink); }
+.top .in { max-width: 1120px; margin: 0 auto; min-height: 56px; padding: 0 var(--s4); display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
+.brand { font: 400 1.125rem/1 var(--display); display: flex; gap: var(--s2); align-items: center; } .brand em { font-style: normal; color: var(--red); }
+.back { display: inline-flex; align-items: center; gap: var(--s2); min-height: 48px; font-weight: 900; } .back svg { width: 20px; }
+
+.hero { position: relative; height: 236px; overflow: hidden; background: var(--ink); color: var(--rice); display: flex; flex-direction: column; justify-content: flex-end; }
+.hero > img { position: absolute; inset: 0; object-position: 50% 28%; }
+.hero h1 { position: relative; align-self: flex-start; font-size: var(--fs-hero); margin: 0 0 -1px; padding: var(--s3) var(--s4) var(--s3); background: var(--red); max-width: 78%; }
+.deadline { position: relative; background: var(--yellow); color: var(--ink); border-block: var(--line) solid var(--ink); padding: var(--s2) var(--s4); }
+.deadline .in { max-width: 1120px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: var(--s3); font-weight: 700; line-height: 1.3; }
+.deadline time { font: 400 var(--fs-lg)/1 var(--display); white-space: nowrap; }
+
+.wrap { max-width: 1120px; margin: 0 auto; padding: var(--s5) var(--s4) 140px; }
+.cols { display: grid; gap: var(--s6); }
+.side { display: none; }
+.menu-group + .menu-group { margin-top: var(--s6); }
+.menu-group h2 { margin-bottom: var(--s3); }
+.items { display: grid; gap: var(--s3); }
+.item { background: var(--rice); border: var(--line) solid var(--ink); display: grid; grid-template-columns: 116px 1fr; align-content: start; }
+.item .pic { min-height: 132px; overflow: hidden; position: relative; } .item .pic img { position: absolute; inset: 0; }
+img[src*=susu-jahe] { object-position: 50% 90%; } img[src*=ocha] { object-position: 50% 25%; } img[src*=silk] { object-position: 40% 20%; }
+.item .info { padding: var(--s3); display: flex; flex-direction: column; min-width: 0; }
+.item h3 { font-size: 1.0625rem; } .item p { font-size: var(--fs-sm); line-height: 1.4; color: var(--mute); margin-top: 2px; }
+.item .foot { margin-top: auto; padding-top: var(--s2); display: flex; align-items: center; justify-content: space-between; }
+.price { font-weight: 900; } .item .btn { padding: 0 var(--s4); min-height: 44px; }
+/* The nori: choosing something wraps it in a black band. */
+.wrapband { grid-column: 1 / -1; display: grid; grid-template-rows: 0fr; background: var(--ink); color: var(--rice); transition: grid-template-rows var(--slow) var(--out); }
+.wrapband > div { overflow: hidden; min-height: 0; visibility: hidden; transition: visibility var(--slow); } .item.picked .wrapband { grid-template-rows: 1fr; } .item.picked .wrapband > div { visibility: visible; }
+.wrapband ul { padding: var(--s3); display: grid; gap: var(--s2); } .wrapband li { display: flex; align-items: center; justify-content: space-between; font-weight: 700; }
+
+.cartbar { position: fixed; z-index: 40; inset: auto 0 0; background: var(--ink); color: var(--rice); padding: var(--s3) var(--s4) calc(var(--s3) + env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: space-between; gap: var(--s4); transform: translateY(105%); visibility: hidden; transition: transform var(--slow) var(--out), visibility var(--slow); }
+.cartbar.on { transform: none; visibility: visible; } .cartbar .sum { line-height: 1.2; } .cartbar .sum b { font: 400 1.25rem/1.2 var(--display); display: block; }
+
+.lines li { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); padding: var(--s2) 0; } .lines li + li { border-top: 1px solid var(--hair); }
+.total { display: flex; justify-content: space-between; align-items: baseline; border-top: var(--line) solid var(--ink); padding-top: var(--s3); margin-top: var(--s2); font-weight: 900; } .total b { font: 400 var(--fs-xl)/1 var(--display); font-variant-numeric: normal; }
+.block { background: var(--rice); padding: var(--s5) var(--s4); margin: 0 calc(var(--s4) * -1) var(--s3); border-block: var(--line) solid var(--ink); }
+.block h2 { margin-bottom: var(--s4); }
+
+.amount { text-align: center; padding: var(--s5) var(--s4); background: var(--ink); color: var(--rice); } .amount b { display: block; font: 400 2.5rem/1.1 var(--display); margin: var(--s2) 0 var(--s3); } .amount b u { text-decoration: none; color: var(--yellow); }
+.stack > .qr { margin: var(--s5) auto; }
+.qr { width: 232px; aspect-ratio: 1; border: var(--line) solid var(--ink); display: grid; place-content: center; text-align: center; padding: var(--s4); background: repeating-linear-gradient(45deg, var(--rice) 0 10px, var(--table) 10px 20px); }
+
+.now { --tone: color-mix(in srgb, var(--yellow), #fff 20%); background: var(--yellow); border: var(--line) solid var(--ink); padding: var(--s5) var(--s4); } .now h1 { font-size: var(--fs-2xl); margin-bottom: var(--s2); }
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); } .steps li { font-size: var(--fs-xs); font-weight: 700; text-align: center; color: var(--mute); } .steps li::before { content: ""; display: block; height: 14px; border: var(--line) solid var(--ink); margin: 0 -1px var(--s2); background: var(--rice); transition: background var(--slow); }
+.steps li.done, .steps li.at { color: var(--ink); } .steps li.done::before { background: var(--ink); } .steps li.at::before { background: var(--red); }
+
+/* ---------- Splash: installed app only, first open, never blocks loading ---------- */
+.splash.splash { position: fixed; inset: 0; z-index: 90; background: var(--red); display: grid; place-content: center; animation: splash-out 160ms 720ms forwards; pointer-events: none; }
+.splash svg { width: 132px; } .splash .band { transform-origin: 50% 100%; animation: wrap-up 380ms 200ms var(--out) both; }
+
+/* ---------- Admin ---------- */
+.adm .wrap { padding-bottom: 110px; }
+.tabs { position: fixed; z-index: 40; inset: auto 0 0; background: var(--ink); display: grid; grid-template-columns: repeat(4, 1fr); padding-bottom: env(safe-area-inset-bottom); }
+.tabs button { color: var(--rice); min-height: 60px; font-size: var(--fs-xs); font-weight: 700; display: grid; place-content: center; justify-items: center; gap: 2px; position: relative; } .tabs svg { width: 22px; height: 22px; } .tabs button[aria-selected=true] { background: var(--yellow); color: var(--ink); }
+.count { position: absolute; top: 6px; left: calc(50% + 8px); background: var(--red); color: #fff; min-width: 18px; padding: 0 4px; font-size: .6875rem; line-height: 18px; font-weight: 900; }
+.filters { display: flex; gap: var(--s2); overflow-x: auto; margin: 0 calc(var(--s4) * -1) var(--s4); padding: 0 var(--s4); scrollbar-width: none; }
+.filters button { min-height: 44px; padding: 0 var(--s3); border: var(--line) solid var(--ink); background: var(--rice); font-weight: 700; white-space: nowrap; } .filters button[aria-pressed=true] { background: var(--ink); color: var(--rice); }
+.orders { display: grid; gap: var(--s3); }
+.order { display: flex; flex-direction: column; transition: opacity var(--base), transform var(--base); } .order.leaving { opacity: 0; transform: translateX(40px); }
+.order .what { font-size: var(--fs-lg); font-weight: 900; line-height: 1.35; margin: var(--s2) 0; } .order .what { flex: 1; } .order .acts { display: grid; grid-template-columns: 1fr auto; gap: var(--s3); margin-top: var(--s4); align-items: center; }
+.prep li { display: flex; align-items: center; gap: var(--s4); padding: var(--s3) var(--s4); background: var(--rice); border: var(--line) solid var(--ink); } .prep li + li { margin-top: -2px; } .prep .n { font: 400 2.75rem/1 var(--display); min-width: 68px; } .prep label { margin-left: auto; min-width: 48px; min-height: 48px; display: grid; place-content: center; } .prep input { width: 28px; height: 28px; accent-color: var(--ink); } .prep li:has(:checked) { background: var(--table); color: var(--mute); }
+.pos { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--s3); } .pos button { position: relative; text-align: left; background: var(--rice); border: var(--line) solid var(--ink); box-shadow: var(--press) var(--press) 0 var(--ink); transition: transform var(--fast), box-shadow var(--fast); } .pos button:active { transform: translate(var(--press), var(--press)); box-shadow: none; } .pos img { height: 92px; } .pos div { padding: var(--s2) var(--s3); line-height: 1.3; } .pos .qty { position: absolute; right: -2px; top: -2px; min-width: 36px; height: 36px; background: var(--ink); color: var(--rice); display: grid; place-content: center; font: 400 1.125rem/1 var(--display); }
+.adm .cartbar { bottom: calc(60px + env(safe-area-inset-bottom)); padding-bottom: var(--s3); border-bottom: 1px solid #555; }
+
+/* ---------- Design system page ---------- */
+.sw { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--s3); } .sw > div { border: var(--line) solid var(--ink); background: var(--rice); font-size: var(--fs-sm); line-height: 1.35; } .sw i { display: block; height: 64px; border-bottom: var(--line) solid var(--ink); } .sw p { padding: var(--s2); }
+
+/* ---------- Desktop: its own layout, not a stretched phone ---------- */
+@media (min-width: 900px) {
+  .hero { height: 380px; } .hero > img { left: 42%; width: 58%; object-position: 50% 40%; } .hero h1 { max-width: 60%; margin: 0; padding: var(--s5) var(--s6); align-self: stretch; height: 100%; display: flex; align-items: center; width: 54%; clip-path: polygon(0 0, 100% 0, 78% 100%, 0 100%); padding-left: max(var(--s4), calc((100vw - 1088px) / 2)); }
+  .cols { grid-template-columns: minmax(0, 1fr) 340px; align-items: start; } .side { display: block; position: sticky; top: 80px; }
+  .guest .cartbar { display: none; }
+  .items { grid-template-columns: repeat(2, 1fr); gap: var(--s4); } .item { grid-template-columns: 1fr; } .item .pic { min-height: 0; height: 190px; } .item h3 { font-size: 1.25rem; }
+  .block { margin-inline: 0; border: var(--line) solid var(--ink); padding: var(--s5); } .narrow { max-width: 560px; margin-inline: auto; }
+  .wrap { padding-bottom: var(--s7); }
+  .adm-shell { display: grid; grid-template-columns: 200px 1fr; min-height: 100vh; } .tabs { position: sticky; top: 0; height: 100vh; grid-template-columns: 1fr; align-content: start; } .tabs button { min-height: 56px; display: flex; justify-content: flex-start; align-items: center; gap: var(--s3); padding: 0 var(--s4); font-size: var(--fs-md); } .count { position: static; margin-left: auto; }
+  .orders { grid-template-columns: repeat(2, 1fr); } .pos { grid-template-columns: repeat(3, 1fr); } .pos img { height: 130px; } .adm .cartbar { bottom: 0; left: 200px; border: 0; } .toast { bottom: 32px; }
+}
+
+@media (min-width: 1100px) { .items { grid-template-columns: repeat(3, 1fr); align-items: start; } .item .pic { height: 170px; } }
+
+@keyframes blink { 50%, 100% { opacity: .45; } }
+@keyframes tick { from { transform: translateY(60%); opacity: 0; } }
+@keyframes enter { from { transform: translateY(8px); opacity: 0; } }
+@keyframes wrap-up { from { transform: scaleY(0); } }
+@keyframes splash-out { to { opacity: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; } .splash { display: none; } }
+</style>
+</head>
+<body>
+<nav class="proto" aria-label="Navigasi prototipe"><label>Latar <select id="bg"><option value="">Kinako</option><option value="wasabi">Wasabi</option><option value="ume">Ume</option><option value="nasi">Nasi</option></select></label><button id="tone" type="button">Lihat warna asli</button><a href="#menu">Pelanggan</a><a href="#admin">Admin</a><a href="#sistem">Design system</a><a href="#splash">Putar splash</a></nav>
+
+<div class="guest">
+  <!-- Menu: the storefront and the order form are the same page -->
+  <section class="screen" id="s-menu">
+    <header class="hero"><img src="../../../public/images/menu/hero.webp" alt="Onigiri segitiga bertabur wijen dengan nori"><h1 class="motif seigaiha">Ganjel perut tanpa ribet</h1></header>
+    <div class="deadline"><div class="in"><span id="dl-text"></span><time id="dl-time"></time></div></div>
+    <div class="wrap cols"><div id="menu"></div><aside class="side"><div class="card pad" id="side"></div></aside></div><div class="shore motif seigaiha" aria-hidden="true"></div>
+  </section>
+
+  <section class="screen" id="s-pesan">
+    <div class="top"><div class="in"><a class="back" href="#menu" style="color:inherit;text-decoration:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 12H5m7-7-7 7 7 7"/></svg>Menu</a><span class="mute small">Tinggal satu langkah</span></div></div>
+    <form class="wrap narrow" id="form" novalidate>
+      <h1 style="font-size:var(--fs-2xl);margin-bottom:var(--s4)">Cek dan kirim pesanan</h1>
+      <div class="block"><div class="strip motif karakusa" aria-hidden="true"></div><h2>Pesananmu</h2><ul class="lines" id="review"></ul><div class="total"><span>Total</span><b data-total></b></div></div>
+      <div class="block stack-lg"><h2>Dikirim ke mana?</h2>
+        <fieldset class="field"><legend class="label strong" style="margin-bottom:8px">Hari</legend><div class="choices" id="days"></div></fieldset>
+        <fieldset class="field"><legend class="label strong" style="margin-bottom:8px">Tempat</legend><div class="choices"><label class="choice"><input type="radio" name="loc" value="k" checked><span><b>Kantor</b><small>Diantar ke mejamu</small></span></label><label class="choice"><input type="radio" name="loc" value="r"><span><b>Rumah</b><small>Area Cipayung</small></span></label></div></fieldset>
+        <div class="field" data-need="Isi divisi atau lokasi mejamu, supaya kami tahu mengantar ke mana."><label for="where" id="where-l">Divisi atau meja</label><input id="where" autocomplete="off" placeholder="Finance, lantai 2"><p class="err"></p></div>
+        <div class="field" data-need="Isi nama pemesan."><label for="name">Nama</label><input id="name" autocomplete="name"><p class="err"></p></div>
+        <div class="field" data-need="Nomor belum lengkap. Contoh: 0812 3456 7890." data-kind="tel"><label for="tel">Nomor WhatsApp</label><input id="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="0812 3456 7890"><p class="hint">Dipakai kalau ada masalah dengan pesananmu.</p><p class="err"></p></div>
+      </div>
+      <div class="block"><h2>Bayar pakai apa?</h2><div class="choices"><label class="choice"><input type="radio" name="pay" value="qris" checked><span><b>QRIS</b><small>Bayar sekarang</small></span></label><label class="choice"><input type="radio" name="pay" value="cod"><span><b>Tunai</b><small>Saat diantar</small></span></label></div></div>
+      <button class="btn main wide" id="send" style="min-height:60px;font-size:var(--fs-lg)">Kirim pesanan</button>
+    </form>
+  </section>
+
+  <section class="screen" id="s-bayar">
+    <div class="top"><div class="in"><span class="brand"><em>ギリ</em>Giri-giri</span><span class="tag new">Menunggu bayar</span></div></div>
+    <div class="wrap narrow stack">
+      <div class="nori amount" style="background:var(--ink)"><div class="strip motif shippou" aria-hidden="true"></div><span>Bayar persis</span><b id="pay-amt"></b><button class="btn main" id="copy">Salin nominal</button></div>
+      <p>Tiga angka terakhir adalah kode pesananmu. Kamu dapat potongan <span id="pay-cut"></span>, dan kami langsung tahu itu pembayaranmu.</p>
+      <div class="qr"><b>QRIS toko</b><span class="small mute">Contoh. QR asli tampil di sini.</span></div>
+      <p class="mute small" style="text-align:center">Berlaku sampai PO ditutup. Lewat dari itu pesanan batal otomatis.</p>
+      <button class="btn main wide" id="paid">Saya sudah bayar</button>
+      <p style="text-align:center"><button class="link" data-toast="Membuka WhatsApp penjual">Ada kendala? Chat penjual</button></p>
+    </div>
+  </section>
+
+  <section class="screen" id="s-status">
+    <div class="top"><div class="in"><span class="brand"><em>ギリ</em>Giri-giri</span><button class="link" data-toast="Tautan pesanan disalin">Salin tautan</button></div></div>
+    <div class="wrap narrow stack">
+      <div class="now motif seigaiha" id="now"></div>
+      <ol class="steps" id="steps" style="list-style:none;padding:0;margin-inline:0"></ol>
+      <div class="card pad"><div class="strip motif karakusa" aria-hidden="true"></div><ul class="lines" id="st-lines"></ul><div class="total"><span>Total</span><b id="st-total"></b></div></div>
+      <button class="btn wide" id="again">Pesan ini lagi</button>
+      <p style="text-align:center"><button class="link" id="next-status">Prototipe: majukan status</button></p>
+    </div>
+  </section>
+  <div class="cartbar nori" id="cartbar"><span class="sum"><span id="cb-n"></span><b data-total></b></span><a class="btn main" href="#pesan" style="text-decoration:none">Lanjut</a></div>
+</div>
+
+<section class="screen adm" id="s-admin"><div class="adm-shell">
+  <nav class="tabs on-nori" id="tabs" role="tablist"></nav>
+  <main><div class="wrap" id="adm" style="margin:0"></div></main></div>
+  <div class="cartbar nori" id="posbar"><span class="sum"><span id="pb-n"></span><b id="pb-t"></b></span><span style="display:flex;gap:8px"><button class="btn main" data-pos="Tunai">Tunai</button><button class="btn main" data-pos="QRIS">QRIS</button></span></div>
+</section>
+
+<section class="screen" id="s-sistem"><div class="wrap stack-lg" id="sys"></div></section>
+<div class="toast" id="toast" role="status"><span></span><button hidden>Urungkan</button></div>
+
+<script>
+const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
+const rp = n => "Rp" + n.toLocaleString("id-ID");
+const IMG = "../../../public/images/menu/";
+const MENU = [
+  { id: "sapi", g: "Onigiri", name: "Sapi Lada Hitam", desc: "Irisan sapi shortplate, saus lada hitam pedas manis.", price: 12000, img: "sapi-lada-hitam", v: ["Biasa", "Pedas"] },
+  { id: "tongkol", g: "Onigiri", name: "Tongkol Mayo", desc: "Suwiran ikan pindang dengan mayo creamy. Gurih.", price: 10000, img: "tongkol-mayo", v: ["Biasa", "Pedas"] },
+  { id: "kol", g: "Onigiri", name: "Kol Wortel Mayo", desc: "Salad kol dan wortel, renyah dan segar.", price: 8000, img: "kol-wortel-mayo", v: ["Biasa", "Pedas"] },
+  { id: "ocha", g: "Minum dan manis", name: "Ocha Dingin", desc: "Matcha dingin tanpa gula. Anti seret.", price: 5000, img: "ocha-dingin", v: ["Jumlah"] },
+  { id: "jahe", g: "Minum dan manis", name: "Susu Jahe Asli", desc: "Jahe bakar, susu, gula aren. Hangat.", price: 8000, img: "susu-jahe", v: ["Jumlah"] },
+  { id: "pud", g: "Minum dan manis", name: "Silk Pudding", desc: "Puding susu karamel yang lumer.", price: 6000, img: "silk-pudding", v: ["Jumlah"] },
+];
+const cart = {}; // "sapi|Pedas": 2
+let booted = false, status = 0, cut = 0;
+const lines = () => Object.entries(cart).filter(([, n]) => n).map(([k, n]) => { const [id, v] = k.split("|"), m = MENU.find(m => m.id === id); return { k, n, v, m, label: m.name + (v === "Pedas" ? ", pedas" : "") }; });
+const total = () => lines().reduce((s, l) => s + l.n * l.m.price, 0), count = () => lines().reduce((s, l) => s + l.n, 0);
+
+/* time, always in WIB */
+const wib = () => new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Jakarta" }));
+const CUTOFF = 21;
+function days() { const n = wib(), first = n.getHours() >= CUTOFF ? 2 : 1; return [0, 1, 2].map(i => { const d = new Date(n); d.setDate(n.getDate() + first + i); return { off: first + i, d }; }); }
+const dname = (d, o) => d.toLocaleDateString("id-ID", o);
+function clock() {
+  const n = wib(), end = new Date(n); end.setHours(CUTOFF, 0, 0, 0); if (n >= end) end.setDate(end.getDate() + 1);
+  const m = Math.max(0, Math.ceil((end - n) / 6e4)), f = days()[0];
+  $("#dl-text").textContent = `Pesan untuk ${f.off === 1 ? "besok" : "lusa"}, ${dname(f.d, { weekday: "long", day: "numeric", month: "short" })}`;
+  $("#dl-time").textContent = m >= 60 ? `${Math.floor(m / 60)} jam ${m % 60} mnt lagi` : `${m} menit lagi`;
+}
+
+function toast(t, undo) { const el = $("#toast"), b = $("button", el); $("span", el).textContent = t; b.hidden = !undo; b.onclick = () => { undo(); el.classList.remove("on"); }; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), undo ? 5000 : 2200); }
+
+const stepper = (k, n, label) => `<span class="stepper"><button type="button" data-k="${k}" data-d="-1" aria-label="Kurangi ${label}" ${n ? "" : "disabled"}>−</button><output>${n}</output><button type="button" data-k="${k}" data-d="1" aria-label="Tambah ${label}">+</button></span>`;
+function skeleton() { const one = `<div class="item" aria-hidden="true"><div class="pic bone"></div><div class="info"><div class="bone" style="height:18px;width:70%"></div><div class="bone" style="height:12px;margin-top:10px"></div><div class="bone" style="height:12px;width:60%;margin-top:6px"></div><div class="foot"><div class="bone" style="height:18px;width:64px"></div><div class="bone" style="height:44px;width:92px"></div></div></div></div>`; return `<p class="sr" role="status">Memuat menu</p><section class="menu-group"><h2>Onigiri</h2><div class="items">${one.repeat(3)}</div></section>`; }
+function drawMenu() {
+  $("#menu").innerHTML = [...new Set(MENU.map(m => m.g))].map(g => `<section class="menu-group"><h2>${g}</h2><div class="items">${MENU.filter(m => m.g === g).map(m => `<article class="item" data-id="${m.id}"><div class="pic"><img src="${IMG + m.img}.webp" alt="${m.name}"></div><div class="info"><h3>${m.name}</h3><p>${m.desc}</p><div class="foot"><span class="price">${rp(m.price)}</span><button class="btn" data-add="${m.id}" aria-label="Tambah ${m.name}">Tambah</button></div></div><div class="wrapband on-nori"><div><ul></ul></div></div></article>`).join("")}</div></section>`).join("");
+  MENU.forEach(m => syncItem(m.id));
+}
+function syncItem(id, changed) {
+  const m = MENU.find(m => m.id === id), el = $(`.item[data-id=${id}]`); if (!el) return;
+  const on = m.v.some(v => cart[`${id}|${v}`]); el.classList.toggle("picked", on); $("[data-add]", el).style.visibility = on ? "hidden" : "";
+  const ul = $("ul", el), focus = document.activeElement?.dataset;
+  const keep = focus?.k && ul.contains(document.activeElement) ? { k: focus.k, d: focus.d } : null;
+  if (on || !ul.children.length) ul.innerHTML = m.v.map(v => { const k = `${id}|${v}`; return `<li><span>${v}</span>${stepper(k, cart[k] || 0, `${m.name} ${v}`)}</li>`; }).join("");
+  if (changed) $(`[data-k="${changed}"]`, ul)?.parentElement.querySelector("output").classList.add("tick");
+  if (keep) $(`[data-k="${keep.k}"][data-d="${keep.d}"]`, ul)?.focus({ preventScroll: true });
+}
+function sync() {
+  const n = count(), t = total(); $$("[data-total]").forEach(e => e.textContent = rp(t));
+  $("#cb-n").textContent = n + " item"; $("#cartbar").classList.toggle("on", n > 0 && location.hash.slice(1) in { "": 1, menu: 1 });
+  $("#side").innerHTML = `<div class="strip motif karakusa" aria-hidden="true"></div><h2>Pesananmu</h2>` + (n ? `<ul class="lines">${lines().map(l => `<li><span>${l.n}× ${l.label}</span><span>${rp(l.n * l.m.price)}</span></li>`).join("")}</ul><div class="total"><span>Total</span><b>${rp(t)}</b></div><a class="btn main wide" href="#pesan" style="margin-top:16px;text-decoration:none">Lanjut</a>` : `<p class="mute" style="margin-top:8px">Belum ada isinya. Pilih onigiri di sebelah kiri.</p>`);
+  $("#review").innerHTML = lines().map(l => `<li><span><b class="strong">${l.label}</b><br><span class="mute small">${rp(l.m.price)}</span></span><span style="border:2px solid var(--ink)">${stepper(l.k, l.n, l.label)}</span></li>`).join("") || `<li><span>Keranjang kosong. <a href="#menu" style="color:inherit;font-weight:900">Pilih menu dulu</a>.</span></li>`;
+  $("#send").disabled = !n;
+}
+document.addEventListener("click", e => {
+  const add = e.target.closest("[data-add]"), st = e.target.closest("[data-k]"), ts = e.target.closest("[data-toast]");
+  if (add) { const m = MENU.find(m => m.id === add.dataset.add), k = `${m.id}|${m.v[0]}`; cart[k] = 1; syncItem(m.id, k); sync(); $(`[data-k="${k}"][data-d="1"]`).focus({ preventScroll: true }); }
+  if (st) { const k = st.dataset.k; cart[k] = Math.max(0, Math.min(50, (cart[k] || 0) + +st.dataset.d)); syncItem(k.split("|")[0], k); sync(); }
+  if (ts) toast(ts.dataset.toast);
+});
+
+/* form */
+$("#days").innerHTML = days().map((x, i) => `<label class="choice"><input type="radio" name="day" value="${x.off}" ${i ? "" : "checked"}><span><b>${x.off === 1 ? "Besok" : dname(x.d, { weekday: "long" })}</b><small>${dname(x.d, { day: "numeric", month: "short" })}</small></span></label>`).join("");
+$$("[name=loc]").forEach(r => r.onchange = () => { const home = r.value === "r"; $("#where-l").textContent = home ? "Alamat lengkap" : "Divisi atau meja"; $("#where").placeholder = home ? "Jalan, nomor, RT/RW, patokan" : "Finance, lantai 2"; });
+const check = f => { const v = $("input", f).value.trim(), ok = f.dataset.kind === "tel" ? /^(\+?62|0)8\d{7,11}$/.test(v.replace(/[\s-]/g, "")) : v.length > 1; f.classList.toggle("bad", !ok); $(".err", f).textContent = ok ? "" : f.dataset.need; $("input", f).setAttribute("aria-invalid", !ok); return ok; };
+$$("[data-need]").forEach(f => { $("input", f).onblur = e => e.target.value && check(f); $("input", f).oninput = () => f.classList.contains("bad") && check(f); });
+$("#form").onsubmit = async e => {
+  e.preventDefault(); const bad = $$("[data-need]").filter(f => !check(f)); if (bad.length) { $("input", bad[0]).focus(); return; }
+  const b = $("#send"); if (b.getAttribute("aria-busy")) return; b.setAttribute("aria-busy", "true"); b.innerHTML = `Mengirim pesanan <span class="dots"><i></i><i></i><i></i></span>`;
+  await new Promise(r => setTimeout(r, 1100)); b.removeAttribute("aria-busy"); b.textContent = "Kirim pesanan";
+  cut = $("[name=pay]:checked").value === "qris" ? 37 : 0; status = 0; location.hash = cut ? "bayar" : "status";
+};
+$("#copy").onclick = async e => { try { await navigator.clipboard.writeText(String(total() - cut)); } catch {} e.target.textContent = "Tersalin"; setTimeout(() => e.target.textContent = "Salin nominal", 1600); };
+$("#paid").onclick = () => { status = 1; location.hash = "status"; };
+
+/* status */
+const ST = [["Pesanan masuk", "Bayar tunai saat pesanan diantar."], ["Pembayaran sedang dicek", "Biasanya kurang dari 10 menit di jam kerja. Halaman ini berubah sendiri."], ["Sedang dimasak", "Onigirimu dicetak pagi ini."], ["Sedang diantar", "Sebentar lagi sampai di mejamu."]];
+function drawStatus() { $("#now").innerHTML = `<h1>${ST[status][0]}</h1><p>${ST[status][1]}</p>`; $("#steps").innerHTML = ["Masuk", "Dibayar", "Dimasak", "Diantar"].map((s, i) => `<li class="${i < status ? "done" : i === status ? "at" : ""}">${s}</li>`).join(""); $("#st-lines").innerHTML = lines().map(l => `<li><span>${l.n}× ${l.label}</span><span>${rp(l.n * l.m.price)}</span></li>`).join("") + (cut ? `<li><span>Potongan kode bayar</span><span>−${rp(cut)}</span></li>` : ""); $("#st-total").textContent = rp(total() - cut); }
+$("#next-status").onclick = () => { status = (status + 1) % 4; drawStatus(); };
+$("#again").onclick = () => { location.hash = "pesan"; };
+
+/* admin */
+const ICON = { Pesanan: "M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM9 8h6M9 12h6", Dapur: "M4 10h16v10H4zM8 10V6m4 4V4m4 6V6", Kasir: "M3 7h18v13H3zM3 11h18M7 16h4", Lainnya: "M4 6h16M4 12h16M4 18h16" };
+let orders = [
+  { id: 1, who: "Rina", at: "Finance, lantai 2", what: ["2× Sapi Lada Hitam", "1× Ocha Dingin"], sum: 28963, pay: "Bilang sudah bayar", s: "cek" },
+  { id: 2, who: "Dimas", at: "IT, meja 14", what: ["1× Tongkol Mayo, pedas"], sum: 9941, pay: "Bilang sudah bayar", s: "cek" },
+  { id: 3, who: "Bu Sari", at: "Jl. Mini III no. 8", what: ["3× Kol Wortel Mayo", "3× Susu Jahe Asli"], sum: 48000, pay: "Tunai saat diantar", s: "masak" },
+  { id: 4, who: "Yoga", at: "HR, lantai 1", what: ["2× Tongkol Mayo", "1× Silk Pudding"], sum: 25912, pay: "Lunas", s: "antar" },
+];
+const COL = { cek: ["Cek bayar", "Uang sudah masuk", "masak", "check"], masak: ["Siap dimasak", "Mulai masak", "antar", "new"], antar: ["Dimasak", "Sudah diantar", "beres", "cook"] };
+let tab = "Pesanan", filter = "cek"; const pos = {};
+function drawTabs() { const n = orders.filter(o => o.s === "cek").length; $("#tabs").innerHTML = Object.entries(ICON).map(([k, d]) => `<button role="tab" aria-selected="${tab === k}" data-tab="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="${d}"/></svg>${k}${k === "Pesanan" && n ? `<span class="count" aria-label="${n} perlu dicek">${n}</span>` : ""}</button>`).join(""); }
+function drawAdmin() {
+  drawTabs(); const el = $("#adm"), f = days()[0]; const day = dname(f.d, { weekday: "long", day: "numeric", month: "long" });
+  if (tab === "Pesanan") { const list = orders.filter(o => o.s === filter);
+    el.innerHTML = `<h1 style="font-size:var(--fs-2xl);margin-bottom:16px">Pesanan</h1><div class="filters">${Object.entries(COL).map(([k, c]) => `<button aria-pressed="${filter === k}" data-f="${k}">${c[0]} <b>${orders.filter(o => o.s === k).length}</b></button>`).join("")}</div><div class="orders">${list.map(o => `<article class="card pad order" data-o="${o.id}"><div class="row"><span><b class="strong">${o.who}</b><br><span class="mute small">${o.at}</span></span><span class="tag ${o.pay === "Lunas" ? "paid" : COL[o.s][3]}">${o.pay}</span></div><p class="what">${o.what.join("<br>")}</p><div class="row"><span class="mute">${o.s === "cek" ? "Cari nominal ini di QRIS" : "Total"}</span><b class="display" style="font-size:1.375rem">${rp(o.sum)}</b></div><div class="acts"><button class="btn main" data-go="${o.id}">${COL[o.s][1]}</button><button class="link" data-toast="Membuka WhatsApp ${o.who}">Chat</button></div></article>`).join("") || `<div class="card pad"><h2>Beres semua</h2><p class="mute" style="margin-top:4px">Tidak ada pesanan di tahap ini.</p></div>`}</div>`; }
+  if (tab === "Dapur") el.innerHTML = `<h1 style="font-size:var(--fs-2xl)">Masak untuk ${day}</h1><p class="mute" style="margin:4px 0 16px">11 porsi. Centang yang sudah jadi.</p><ul class="prep">${[[3, "Kol Wortel Mayo", "Biasa"], [2, "Tongkol Mayo", "Biasa"], [2, "Sapi Lada Hitam", "Biasa"], [1, "Tongkol Mayo", "Pedas"], [3, "Susu Jahe Asli", "Hangat, siapkan terakhir"]].map(x => `<li><span class="n">${x[0]}</span><span><b class="strong">${x[1]}</b><br><span class="mute small">${x[2]}</span></span><label><span class="sr">${x[1]} selesai</span><input type="checkbox"></label></li>`).join("")}</ul>`;
+  if (tab === "Kasir") el.innerHTML = `<h1 style="font-size:var(--fs-2xl);margin-bottom:16px">Kasir</h1><div class="pos">${MENU.map(m => `<button data-p="${m.id}"><img src="${IMG + m.img}.webp" alt=""><div><b class="strong">${m.name}</b><br>${rp(m.price)}</div>${pos[m.id] ? `<span class="qty tick">${pos[m.id]}</span>` : ""}</button>`).join("")}</div>${Object.keys(pos).length ? `<p style="text-align:center;margin:12px 0 80px"><button class="link" data-clear>Kosongkan</button></p>` : ""}`;
+  if (tab === "Lainnya") el.innerHTML = `<h1 style="font-size:var(--fs-2xl);margin-bottom:16px">Lainnya</h1><ul class="prep">${["Menu dan harga", "Jam tutup dan kuota", "Rekap penjualan", "Stok dan resep", "Keluar"].map(x => `<li><b class="strong">${x}</b></li>`).join("")}</ul>`;
+  const pn = Object.values(pos).reduce((a, b) => a + b, 0); $("#pb-n").textContent = pn + " item"; $("#pb-t").textContent = rp(MENU.reduce((s, m) => s + (pos[m.id] || 0) * m.price, 0)); $("#posbar").classList.toggle("on", tab === "Kasir" && pn > 0);
+}
+$("#s-admin").addEventListener("click", e => {
+  const c = q => e.target.closest(q); let x;
+  if (x = c("[data-tab]")) { tab = x.dataset.tab; drawAdmin(); scrollTo(0, 0); }
+  if (x = c("[data-f]")) { filter = x.dataset.f; drawAdmin(); }
+  if (x = c("[data-p]")) { pos[x.dataset.p] = (pos[x.dataset.p] || 0) + 1; drawAdmin(); }
+  if (c("[data-clear]")) { for (const k in pos) delete pos[k]; drawAdmin(); }
+  if (x = c("[data-pos]")) { const t = $("#pb-t").textContent; for (const k in pos) delete pos[k]; drawAdmin(); toast(`${t} ${x.dataset.pos} tersimpan`); }
+  if (x = c("[data-go]")) { const o = orders.find(o => o.id == x.dataset.go), old = { ...o }; x.disabled = true; $(`[data-o="${o.id}"]`).classList.add("leaving"); setTimeout(() => { o.s = COL[o.s][2]; if (old.s === "cek") o.pay = "Lunas"; drawAdmin(); }, 180); toast({ cek: `${o.who} lunas`, masak: `${o.who} mulai dimasak`, antar: `${o.who} sudah diantar` }[old.s], () => { Object.assign(o, old); drawAdmin(); }); }
+});
+
+/* design system */
+$("#sys").innerHTML = `<h1 style="font-size:var(--fs-2xl)">Design system</h1>
+<section><h2>Warna</h2><div class="sw" style="margin-top:12px">${[["--ink", "Nori", "Teks, garis, yang terpilih"], ["--rice", "Nasi", "Permukaan isi"], ["--table", "Meja", "Latar halaman"], ["--red", "Bengara", "Satu aksi utama, error"], ["--yellow", "Karashi", "Waktu, dan aksi di atas nori"], ["--leaf", "Matcha", "Lunas, selesai"], ["--cook", "Seladon", "Status dimasak saja"]].map(c => `<div><i style="background:var(${c[0]})"></i><p><b class="strong">${c[1]}</b> <span data-var="${c[0]}">${getComputedStyle(document.documentElement).getPropertyValue(c[0])}</span><br><span class="mute">${c[2]}</span></p></div>`).join("")}</div></section>
+<section><h2>Motif</h2><div class="sw" style="margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">${[["seigaiha", "Seigaiha, ombak", "Tokonya: hero, splash, status", "var(--red)"], ["karakusa", "Karakusa, sulur furoshiki", "Bungkusanmu: isi pesanan", ""], ["shippou", "Shippou, lingkaran bertaut", "Uang: layar bayar", ""]].map(m => `<div><div class="motif ${m[0]}" style="height:120px;border:0;border-bottom:2px solid var(--ink);${m[3] ? `background:${m[3]}` : ""}"></div><p><b class="strong">${m[1]}</b><br><span class="mute">${m[2]}</span></p></div>`).join("")}</div></section>
+<section class="card pad stack"><h2>Huruf</h2><p class="display" style="font-size:var(--fs-hero)">Sarapan besok pagi</p><p class="display" style="font-size:var(--fs-2xl)">Judul layar</p><p class="display" style="font-size:var(--fs-xl)">Judul bagian, Rp12.000</p><p>Isi 16px. Pesan malam ini, onigiri diantar ke mejamu besok pagi.</p><p class="small mute">Keterangan 14px. Dipakai kalau ada masalah dengan pesananmu.</p></section>
+<section class="card pad stack"><h2>Tombol</h2><p class="mute">Ada bayangan berarti bisa ditekan. Yang tidak bisa ditekan tidak punya bayangan.</p><div style="display:flex;flex-wrap:wrap;gap:16px"><button class="btn main">Aksi utama</button><button class="btn">Aksi biasa</button><button class="btn main" aria-busy="true">Mengirim <span class="dots"><i></i><i></i><i></i></span></button><button class="btn done">Tersimpan</button><button class="btn" disabled>Belum bisa</button></div><div class="nori pad" style="background:var(--ink)"><button class="btn main">Aksi utama di atas nori</button></div></section>
+<section class="card pad stack"><h2>Isian</h2><div class="field"><label for="x1">Nama</label><input id="x1" value="Rina"></div><div class="field bad"><label for="x2">Nomor WhatsApp</label><input id="x2" value="0812"><p class="err">Nomor belum lengkap. Contoh: 0812 3456 7890.</p></div></section>
+<section class="card pad"><h2 style="margin-bottom:12px">Status</h2><div style="display:flex;flex-wrap:wrap;gap:8px"><span class="tag check">Cek bayar</span><span class="tag new">Siap dimasak</span><span class="tag cook">Dimasak</span><span class="tag paid">Lunas</span></div></section>
+<section>${skeleton().replace("Onigiri</h2>", "Skeleton</h2>")}</section>`;
+
+function splash() { const d = document.createElement("div"); d.className = "splash motif seigaiha"; d.setAttribute("aria-hidden", "true"); d.innerHTML = `<svg viewBox="0 0 400 400"><path d="M200 60c24 0 40 14 52 36l84 150c22 42 4 84-46 84H110c-50 0-68-42-46-84l84-150c12-22 28-36 52-36z" style="fill:var(--rice)"/><path class="band" d="M142 200h116v130H142z" style="fill:var(--ink)"/></svg>`; document.body.append(d); setTimeout(() => d.remove(), 950); }
+function route() {
+  let h = location.hash.slice(1) || "menu"; if (h === "splash") { splash(); history.replaceState(0, "", "#menu"); h = "menu"; }
+  if (h === "bayar" && !count()) h = "menu";
+  $$(".screen").forEach(s => s.classList.toggle("on", s.id === "s-" + h)); $$(".proto a").forEach(a => { const t = a.hash.slice(1); (t === h || (t === "menu" && ["pesan", "bayar", "status"].includes(h))) ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
+  scrollTo(0, 0); sync();
+  if (h === "menu" && !booted) { booted = true; $("#menu").innerHTML = skeleton(); setTimeout(drawMenu, 700); }
+  if (h === "bayar") { const t = rp(total() - cut); $("#pay-amt").innerHTML = t.slice(0, -3) + `<u>${t.slice(-3)}</u>`; $("#pay-cut").textContent = rp(cut); }
+  if (h === "status") drawStatus(); if (h === "admin") drawAdmin(); else $("#posbar").classList.remove("on");
+}
+const names = () => { const cs = getComputedStyle(document.documentElement); $$("#sys [data-var]").forEach(x => x.textContent = cs.getPropertyValue(x.dataset.var)); };
+$("#bg").onchange = e => { document.documentElement.dataset.bg = e.target.value; names(); };
+$("#tone").onclick = e => { const d = document.documentElement, asli = d.dataset.tone !== "asli"; asli ? d.dataset.tone = "asli" : delete d.dataset.tone; e.target.textContent = asli ? "Lihat warna earthy" : "Lihat warna asli"; $("#bg").disabled = asli; names(); };
+addEventListener("hashchange", route); clock(); setInterval(clock, 3e4); route();
+</script>
+</body>
+</html>

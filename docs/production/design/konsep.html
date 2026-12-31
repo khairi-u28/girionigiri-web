@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giri-giri Onigiri: dua konsep desain</title>
+<!-- Concept page only. Decision notes are in ../07-design.md. -->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Reggae+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+body, h1, h2, h3, h4, p, ul, ol, figure { margin: 0; padding: 0; } ul, ol { list-style: none; }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
+img, svg { display: block; } img { width: 100%; height: 100%; object-fit: cover; }
+body { font: 500 1rem/1.5 "Zen Kaku Gothic New", system-ui, sans-serif; color: #1c1c1c; background: #fff; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+
+/* ---------- Tokens: concept A, "Pagi tenang" ---------- */
+.a {
+  --page: #e6dcc7; --surface: #f6f0e3; --ink: #2f2720; --mute: #64574a;
+  --brand: #74492e; --act: #56633a; --on-act: #fbf8f0; --time: #d9c08a; --bad: #9a3b24;
+  --display: "Zen Maru Gothic", sans-serif; --body: "Zen Maru Gothic", sans-serif; --dw: 700;
+  background: var(--page); color: var(--ink); font-family: var(--body);
+}
+/* ---------- Tokens: concept B, "Nyaris telat" ---------- */
+.b {
+  --page: #d4200f; --surface: #fff; --ink: #000; --mute: #4a4a4a;
+  --brand: #d4200f; --act: #000; --on-act: #fff; --time: #ffd23f; --bad: #b81606;
+  --display: "Dela Gothic One", sans-serif; --body: "Zen Kaku Gothic New", sans-serif; --dw: 400;
+  --dots: radial-gradient(circle at 50% 50%, rgb(0 0 0 / .2) 0 2.6px, transparent 2.9px) 0 0 / 11px 11px;
+  background: var(--page); color: var(--ink); font-family: var(--body);
+}
+
+/* ---------- Page ---------- */
+.in { max-width: 1160px; margin: 0 auto; padding: 0 20px; }
+.lead { padding: 40px 0 32px; } .lead h1 { font: 400 clamp(1.75rem, 5vw, 2.75rem)/1.15 "Dela Gothic One", sans-serif; max-width: 18ch; } .lead p { max-width: 62ch; margin-top: 14px; }
+.jump { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 18px; } .jump a { color: inherit; font-weight: 700; min-height: 44px; display: inline-flex; align-items: center; }
+.concept { padding: 56px 0 64px; overflow: hidden; }
+.concept h2 { font: var(--dw) clamp(2rem, 7vw, 3.75rem)/1.1 var(--display); } .concept > .in > p { max-width: 58ch; margin-top: 12px; font-size: 1.0625rem; }
+.concept h3 { font: var(--dw) 1.375rem/1.25 var(--display); margin: 48px 0 16px; }
+.b h2, .b h3, .b > .in > p, .b figcaption { color: #fff; }
+.logos { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; } .logos figure { display: flex; flex-direction: column; }
+.plate { flex: 1; display: grid; place-items: center; padding: 28px; min-height: 230px; } .a .plate { border-radius: 24px; background: var(--surface); } .b .plate { border: 3px solid #000; background: #fff; }
+.logos .big { grid-row: span 2; } figcaption { font-size: .875rem; margin-top: 8px; }
+.lock { display: flex; align-items: center; gap: 22px; } .lock svg { width: clamp(110px, 21vw, 250px); flex: none; }
+.lock b { display: block; font: var(--dw) clamp(1.75rem, 5vw, 4rem)/1 var(--display); } .lock span { display: block; font-size: clamp(1rem, 2vw, 1.25rem); margin-top: 8px; }
+.sizes { display: flex; align-items: center; gap: 22px; } .icon { display: grid; place-items: center; width: 104px; height: 104px; } .icon svg { width: 78%; } .icon.s { width: 48px; height: 48px; } .icon.xs { width: 28px; height: 28px; }
+.a .icon { background: var(--act); border-radius: 26%; } .b .icon { background: var(--brand); border: 3px solid #000; } .b .icon:not(.xs) svg { width: 96%; } .b .icon.xs { border-width: 2px; }
+.sw { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 12px; } .sw li { font-size: .875rem; line-height: 1.4; } .sw i { display: block; height: 76px; margin-bottom: 8px; } .a .sw i { border-radius: 18px; box-shadow: inset 0 0 0 1px rgb(47 39 32 / .18); } .b .sw i { border: 3px solid #000; } .b .sw li { color: #fff; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } .box { padding: 24px; background: var(--surface); } .a .box { border-radius: 24px; } .b .box { border: 3px solid #000; }
+.box .d { font: var(--dw) 2.25rem/1.15 var(--display); } .box .s { color: var(--mute); font-size: .875rem; } .box p + p { margin-top: 10px; } .btns { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; } .btns + * { margin-top: 20px; } .box .steps + .s { margin-top: 16px; }
+
+/* ---------- Shared parts, themed by tokens ---------- */
+.btn { min-height: 48px; padding: 0 20px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+.a .btn { border-radius: 16px; background: #e0d5bd; transition: background .2s, transform .2s; } .a .btn.main { background: var(--act); color: var(--on-act); } .a .btn:active { transform: scale(.97); }
+.b .btn { border: 3px solid #000; background: #fff; font-weight: 900; box-shadow: 4px 4px 0 #000; transition: transform .09s, box-shadow .09s; } .b .btn.main { background: var(--time); } .b .btn:active { transform: translate(4px, 4px); box-shadow: none; }
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); font-size: .875rem; font-weight: 700; background: var(--surface); } .steps li { min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.a .steps { padding: 0 16px; gap: 8px; } .a .steps li { border-bottom: 3px solid #d8cbb0; color: var(--mute); } .a .steps .at { border-color: var(--act); color: var(--ink); } .a .steps .ok { border-color: var(--act); color: var(--act); }
+.b .steps { border-block: 3px solid #000; } .b .steps li + li { border-left: 3px solid #000; } .b .steps .at { background: #000; color: #fff; } .b .steps .ok { background: var(--time); }
+
+/* ---------- Phones ---------- */
+.phones { display: grid; grid-auto-flow: column; grid-auto-columns: 360px; gap: 18px; justify-content: space-between; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 12px; } .phones figure { scroll-snap-align: start; }
+.phone { position: relative; height: 740px; overflow: hidden; border: 8px solid #1a1a1a; border-radius: 34px; background: var(--page); color: var(--ink); } .b .phone { border-color: #000; box-shadow: 0 0 0 3px #fff; margin: 3px; }
+.scroll { height: 100%; overflow-y: auto; scrollbar-width: none; } .stick { position: sticky; top: 0; z-index: 5; display: none; } .picked .stick { display: block; animation: down .25s; }
+.bar { position: absolute; inset: auto 0 0; z-index: 6; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; transform: translateY(110%); visibility: hidden; transition: transform .3s cubic-bezier(.2, .9, .3, 1), visibility .3s; } .picked .bar { transform: none; visibility: visible; } .bar b { display: block; font: var(--dw) 1.25rem/1.2 var(--display); } .bar small { font-size: .875rem; }
+.a .bar { background: var(--surface); border-radius: 24px 24px 0 0; } .b .bar { background: #000; color: #fff; } .b .bar .btn { box-shadow: none; color: #000; }
+@keyframes down { from { transform: translateY(-100%); } }
+
+/* A: home */
+.a .intro { padding: 26px 20px 0; } .a .intro .mk { width: 62px; } .a .intro h4 { font: 700 1.875rem/1.3 var(--display); margin: 16px 0 8px; } .a .intro p { color: var(--mute); } .a .ph { height: 196px; margin: 20px 0 0; border-radius: 28px; overflow: hidden; } .a .ph img { object-position: 50% 40%; }
+.a .when { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 20px; font-size: .9375rem; } .when button { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; min-width: 44px; }
+.a .list { padding: 6px 20px 110px; display: grid; gap: 20px; } .a .list li { display: grid; grid-template-columns: 92px 1fr; gap: 14px; align-items: center; } .a .list .im { height: 92px; border-radius: 22px; overflow: hidden; } .a .list b { font-size: 1.0625rem; } .a .list p { font-size: .875rem; line-height: 1.4; color: var(--mute); } .rw { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; font-weight: 700; } .a .rw .btn { min-height: 44px; padding: 0 16px; } .a .done { background: var(--act) !important; color: var(--on-act); }
+/* B: home */
+.b .intro { position: relative; height: 392px; overflow: hidden; border-bottom: 3px solid #000; background: repeating-conic-gradient(from 0deg at 50% 62%, var(--page) 0 6deg, #bb1a0b 6deg 9deg); } .b .intro .mk { position: absolute; width: 232px; left: 58px; bottom: 6px; } .b .bub { position: absolute; left: 14px; right: 14px; top: 18px; background: #fff; border: 3px solid #000; padding: 12px 16px 14px; } .b .bub::after { content: ""; position: absolute; left: 62%; bottom: -21px; width: 24px; height: 24px; background: #fff; border: 3px solid #000; border-width: 0 3px 3px 0; transform: skewX(-24deg) rotate(0deg); clip-path: polygon(0 0, 100% 0, 100% 100%); } .b .bub h4 { font: 400 1.75rem/1.15 var(--display); } .b .bub p { font-size: .9375rem; margin-top: 6px; }
+.sfx { position: absolute; font: 400 2.5rem/1 "Reggae One", sans-serif; color: var(--time); -webkit-text-stroke: 7px #000; paint-order: stroke fill; writing-mode: vertical-rl; }
+.b .when { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 14px; background: var(--time); border-bottom: 3px solid #000; font-weight: 700; font-size: .9375rem; }
+.b .list { padding: 14px 14px 110px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .b .list li { background: #fff; border: 3px solid #000; } .b .list li:first-child { grid-column: 1 / -1; } .b .list .im { position: relative; height: 104px; border-bottom: 3px solid #000; overflow: hidden; } .b .list li:first-child .im { height: 136px; } .b .list .im::after { content: ""; position: absolute; inset: 0; background: var(--dots); clip-path: polygon(0 0, 46% 0, 0 78%); } .b .list .sfx { font-size: 1.75rem; -webkit-text-stroke-width: 5px; right: 8px; top: 8px; } .b .list .tx { padding: 10px; } .b .list b { font: 400 1rem/1.2 var(--display); display: block; } .b .list p { font-size: .875rem; line-height: 1.35; color: var(--mute); margin-top: 2px; } .b .list li:not(:first-child) p { display: none; } .b .rw { flex-wrap: wrap; gap: 6px; } .b .rw .btn { min-height: 44px; padding: 0 12px; box-shadow: 3px 3px 0 #000; } .b .done { background: #000 !important; color: #fff; }
+/* Form + status */
+.form { padding: 20px 18px 24px; } .form h4 { font: var(--dw) 1.625rem/1.2 var(--display); margin-bottom: 16px; } .b .form { background: #fff; min-height: 100%; } .f { margin-bottom: 16px; } .f > span { display: block; font-weight: 700; margin-bottom: 6px; } .f > div:not(.days) { min-height: 50px; padding: 12px 14px; background: var(--surface); } .a .f > div:not(.days) { border-radius: 14px; } .b .f > div:not(.days) { border: 3px solid #000; }
+.days { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .days div { padding: 9px 10px; font-weight: 700; line-height: 1.3; background: var(--surface); } .days small { display: block; font-weight: 500; font-size: .8125rem; } .a .days div { border-radius: 14px; } .b .days div { border: 3px solid #000; } .days .on { background: var(--ink); color: #fff; } .days .full { color: var(--mute); background: transparent; } .days .full { text-decoration: line-through; } .b .days .full { background: #eee; }
+.stat { padding: 20px 18px; } .hero-s { padding: 22px 18px; } .a .hero-s { background: var(--surface); border-radius: 28px; text-align: center; } .a .hero-s svg { width: 104px; margin: 0 auto 14px; } .b .hero-s { position: relative; background: var(--dots), var(--time); border: 3px solid #000; overflow: hidden; height: 330px; } .b .hero-s svg { position: absolute; width: 220px; right: 40px; bottom: 6px; } .hero-s h4 { font: var(--dw) 1.75rem/1.2 var(--display); } .hero-s p { margin-top: 6px; } .prog { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 18px 0; font-size: .8125rem; font-weight: 700; text-align: center; } .prog li::before { content: ""; display: block; height: 10px; margin-bottom: 6px; background: var(--surface); } .a .prog li::before { border-radius: 5px; } .b .prog { color: #fff; } .b .prog li::before { border: 3px solid #000; height: 16px; } .prog .on::before { background: var(--act) !important; } .rec { background: var(--surface); padding: 16px 18px; } .a .rec { border-radius: 24px; } .b .rec { border: 3px solid #000; } .rec div { display: flex; justify-content: space-between; padding: 5px 0; } .rec div:last-child { font: var(--dw) 1.125rem/1.4 var(--display); }
+
+table { width: 100%; border-collapse: collapse; margin-top: 18px; } th, td { text-align: left; vertical-align: top; padding: 12px 14px 12px 0; border-top: 1px solid #ccc; } th { font-weight: 900; } .pick { padding: 56px 0 72px; } .pick h2 { font: 400 clamp(1.5rem, 4vw, 2.25rem)/1.2 "Dela Gothic One", sans-serif; } .pick p { max-width: 62ch; margin-top: 12px; }
+@media (max-width: 760px) { .logos, .two { grid-template-columns: 1fr; } .plate { padding: 24px 16px; min-height: 180px; } .phones { grid-auto-columns: min(344px, 90vw); gap: 18px; justify-content: start; } .lock { gap: 14px; } table, tbody, tr, td { display: block; } thead { display: none; } td { border: 0; padding: 2px 0; } td:first-child { border-top: 1px solid #ccc; padding-top: 14px; font-weight: 900; } td[data-l]::before { content: attr(data-l) ": "; font-weight: 700; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="in lead"><h1>Dua arah untuk Giri-giri</h1><p>Isi dan alurnya sama, kepribadiannya berbeda. Ketuk "Tambah" di layar HP pertama: langkah pemesanan baru muncul setelah pelanggan memilih, jadi layar pembuka bebas dipakai untuk kenalan.</p><nav class="jump"><a href="#a">Pagi tenang</a><a href="#b">Nyaris telat</a><a href="#pilih">Perbandingan</a></nav></header>
+<section class="concept a" id="a"></section>
+<section class="concept b" id="b"></section>
+<section class="in pick" id="pilih"><h2>Kapan memilih yang mana</h2>
+<table><thead><tr><th></th><th>Pagi tenang</th><th>Nyaris telat</th></tr></thead><tbody>
+<tr><td>Kesan pertama</td><td data-l="Pagi tenang">Rapi, hangat, sedikit premium</td><td data-l="Nyaris telat">Ramai, lucu, gampang diingat</td></tr>
+<tr><td>Cocok kalau</td><td data-l="Pagi tenang">Mau menaikkan harga, jual hampers atau katering</td><td data-l="Nyaris telat">Mau ramai dibicarakan di kantor dan media sosial</td></tr>
+<tr><td>Bergantung pada</td><td data-l="Pagi tenang">Foto asli yang bagus dan seragam</td><td data-l="Nyaris telat">Ilustrasi maskot yang konsisten</td></tr>
+<tr><td>Risiko</td><td data-l="Pagi tenang">Mirip banyak kafe Jepang lain</td><td data-l="Nyaris telat">Melelahkan kalau efeknya dipakai di semua layar</td></tr>
+</tbody></table>
+<p><b>Saran: Nyaris telat.</b> Namanya sudah berarti "mepet waktu", harganya santai, dan pembelinya teman kantor yang memang sering mepet. Form dan layar admin tetap polos supaya cepat dipakai.</p></section>
+
+<script>
+const IMG = "../../../public/images/menu/", TRI = "M200 60c24 0 40 14 52 36l84 150c22 42 4 84-46 84H110c-50 0-68-42-46-84l84-150c12-22 28-36 52-36z";
+/* Logo A: "giri" is also an old Javanese word for mountain. Two mountains, two onigiri. */
+const markA = (back, front, nori, gap) => `<svg viewBox="40 40 420 296" aria-hidden="true"><path d="${TRI}" transform="translate(108 0)" fill="${back}"/><path d="${TRI}" transform="translate(16 82.5) scale(.75)" fill="${front}" stroke="${gap}" stroke-width="30" paint-order="stroke"/><path d="M130 ${330 - 78}h72v78h-72z" fill="${nori}"/></svg>`;
+/* Logo B: an onigiri running late with gritted teeth. "Girigiri" is also the sound of grinding teeth. */
+const markB = (o = {}) => `<svg viewBox="0 0 430 400" aria-hidden="true"><g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round">
+${o.plain ? "" : `<path stroke-width="11" d="M8 150h74M22 196h44M2 244h62"/>`}
+<path stroke-width="19" d="M172 312l-42 36-58-14-12 22M262 312l50 22-6 48h34M118 226l-46 14 4-42M330 212l44-10-4-48"/>
+<g transform="translate(26 -28) rotate(7 200 200)"><path d="${TRI}" fill="#fff" stroke-width="15"/><path d="M144 270h112v60H144z" fill="#000" stroke-width="4"/>
+<circle cx="168" cy="172" r="21" fill="#fff" stroke-width="9"/><circle cx="234" cy="172" r="21" fill="#fff" stroke-width="9"/><circle cx="175" cy="173" r="8" fill="#000" stroke="none"/><circle cx="241" cy="173" r="8" fill="#000" stroke="none"/><path stroke-width="10" d="M150 140l26-10M226 130l26 10"/>
+<rect x="154" y="210" width="96" height="36" rx="12" fill="#fff" stroke-width="9"/><path stroke-width="6" d="M178 212v32M202 212v32M226 212v32M156 228h92"/></g>
+${o.plain ? "" : `<path d="M350 52c14 20 20 30 20 40a18 18 0 0 1-36 0c0-10 6-22 16-40zM392 104c9 13 13 20 13 27a12 12 0 0 1-24 0c0-7 4-15 11-27z" fill="#fff" stroke-width="8"/>`}</g></svg>`;
+const M = [["Sapi Lada Hitam", "Sapi shortplate, lada hitam pedas manis.", "Rp12.000", "sapi-lada-hitam", "ピリッ"], ["Tongkol Mayo", "Suwiran ikan pindang, mayo creamy.", "Rp10.000", "tongkol-mayo", "とろり"], ["Kol Wortel Mayo", "Kol dan wortel, renyah segar.", "Rp8.000", "kol-wortel-mayo", "シャキ"]];
+const steps = at => `<ol class="steps">${["Pilih menu", "Isi data", "Bayar"].map((s, i) => `<li class="${i < at ? "ok" : i === at ? "at" : ""}"${i === at ? ' aria-current="step"' : ""}>${i < at ? "✓ " : ""}${s}</li>`).join("")}</ol>`;
+const when = `<div class="when"><span>Diantar besok pagi, Kamis</span><button>Ubah</button></div>`;
+const bar = `<div class="bar"><span><small>1 item</small><b class="sum">Rp12.000</b></span><button class="btn main">Lanjut isi data</button></div>`;
+const list = b => `<ul class="list">${M.map(m => `<li><div class="im"><img src="${IMG + m[3]}.webp" alt="${m[0]}">${b ? `<span class="sfx" aria-hidden="true">${m[4]}</span>` : ""}</div><div class="tx"><b>${m[0]}</b><p>${m[1]}</p><div class="rw"><span>${m[2]}</span><button class="btn" data-add aria-label="Tambah ${m[0]}">Tambah</button></div></div></li>`).join("")}</ul>`;
+const introA = `<div class="intro"><div class="mk">${markA("var(--brand)", "#fff", "var(--ink)", "var(--page)")}</div><h4>Onigiri hangat, sebelum rapat pertama</h4><p>Dicetak pukul tiga pagi, diantar ke mejamu.</p><div class="ph"><img src="${IMG}hero.webp" alt="Onigiri segitiga bertabur wijen dengan nori"></div></div>`;
+const introB = `<div class="intro"><div class="bub"><h4>Belum sarapan? Masih sempat!</h4><p>Pesan malam ini, onigiri lari ke mejamu besok pagi.</p></div><span class="sfx" style="right:12px;bottom:18px" aria-hidden="true">ギリギリ</span><div class="mk">${markB()}</div></div>`;
+const form = `${steps(1)}<div class="form"><h4>Diantar ke mana?</h4><div class="f"><span>Hari</span><div class="days"><div class="on">Besok<small>Sisa 6</small></div><div>Jumat<small>Tersedia</small></div><div class="full">Sabtu<small>Penuh</small></div></div></div><div class="f"><span>Nama</span><div>Rina</div></div><div class="f"><span>Divisi atau meja</span><div>Finance, lantai 2</div></div><div class="f"><span>Nomor WhatsApp</span><div>0812 3456 7890</div></div><button class="btn main" style="width:100%;margin-top:6px">Kirim pesanan</button></div>`;
+const status = b => `<div class="stat"><div class="hero-s">${b ? `<h4>Lagi lari ke mejamu!</h4><p>Lantai 2, sebentar lagi sampai.</p>${markB()}` : `${markA("var(--brand)", "#fff", "var(--ink)", "var(--surface)")}<h4>Sedang diantar</h4><p>Sebentar lagi sampai di mejamu.</p>`}</div><ol class="prog">${["Masuk", "Dibayar", "Dimasak", "Diantar"].map(s => `<li class="on">${s}</li>`).join("")}</ol><div class="rec"><div><span>1× Sapi Lada Hitam</span><span>Rp12.000</span></div><div><span>Total</span><span>Rp12.000</span></div></div></div>`;
+const phones = b => `<div class="phones"><figure><div class="phone" data-live><div class="scroll"><div class="stick">${steps(0)}</div>${b ? introB : introA}${when}${list(b)}</div>${bar}</div><figcaption>Kenalan dulu. Ketuk "Tambah" untuk melihat langkah pemesanan muncul.</figcaption></figure><figure><div class="phone"><div class="scroll">${form}</div></div><figcaption>Isi data. Hari sudah terpilih, sisa kuota terlihat.</figcaption></figure><figure><div class="phone"><div class="scroll">${status(b)}</div></div><figcaption>Setelah bayar. Brand muncul lagi saat menunggu.</figcaption></figure></div>`;
+const sw = c => `<ul class="sw">${c.map(x => `<li><i style="background:${x[1]}"></i><b>${x[0]}</b><br>${x[1]}<br>${x[2]}</li>`).join("")}</ul>`;
+const ui = (t, rules) => `<div class="two"><div class="box"><p class="d">Sarapan besok pagi</p><p>Pesan malam ini, onigiri diantar ke mejamu besok pagi.</p><p class="s">${t}</p></div><div class="box"><div class="btns"><button class="btn main">Kirim pesanan</button><button class="btn">Ubah</button></div>${steps(1)}<p class="s">${rules}</p></div></div>`;
+
+document.querySelector("#a").innerHTML = `<div class="in"><h2>Pagi tenang</h2><p>Warna teh sangrai, nasi, dan matcha. Tanpa garis dan tanpa bayangan: jarak dan bidang warna yang memisahkan isi. Sudutnya membulat seperti nasi yang dikepal.</p>
+<h3>Layar</h3>${phones(false)}
+<h3>Logo: dua gunung</h3><div class="logos"><figure class="big"><div class="plate"><div class="lock">${markA("var(--brand)", "#fff", "var(--ink)", "var(--surface)")}<div><b>giri-giri</b><span>onigiri</span></div></div></div><figcaption>"Giri" juga berarti gunung dalam bahasa Jawa Kuno. Giri-giri: dua gunung, dua onigiri.</figcaption></figure><figure><div class="plate"><div class="sizes">${["", "s", "xs"].map(s => `<div class="icon ${s}">${markA("#a9b385", "#fff", "var(--ink)", "var(--act)")}</div>`).join("")}</div></div><figcaption>Ikon app</figcaption></figure><figure><div class="plate"><div style="width:130px">${markA("var(--ink)", "var(--ink)", "var(--surface)", "var(--surface)")}</div></div><figcaption>Satu warna, untuk stempel dan stiker</figcaption></figure></div>
+<h3>Warna</h3>${sw([["Hojicha", "#74492e", "Brand"], ["Matcha", "#56633a", "Aksi utama"], ["Kinako", "#d9c08a", "Waktu, perhatian"], ["Pasir", "#e6dcc7", "Latar"], ["Nasi", "#f6f0e3", "Permukaan"], ["Sumi", "#2f2720", "Teks"]])}
+<h3>Huruf dan komponen</h3>${ui("Zen Maru Gothic untuk semua teks.", "Sudut 14–28px. Tombol sedikit mengecil saat ditekan. Gerakan 200 ms, pelan. Satu foto besar per layar.")}</div>`;
+document.querySelector("#b").innerHTML = `<div class="in"><h2>Nyaris telat</h2><p>Komik tentang onigiri yang selalu mepet tapi selalu sampai. Merah memenuhi layar, isi ada di panel putih, dan kuning hanya untuk waktu dan aksi utama.</p>
+<h3>Layar</h3>${phones(true)}
+<h3>Logo: onigiri kejar waktu</h3><div class="logos"><figure class="big"><div class="plate"><div class="lock">${markB()}<div><b>GIRI-<br>GIRI</b><span><strong>onigiri</strong></span></div></div></div><figcaption>"Giri-giri" berarti mepet, dan juga bunyi gigi yang bergemeretak. Dua-duanya ada di wajahnya.</figcaption></figure><figure><div class="plate"><div class="sizes">${["", "s", "xs"].map(s => `<div class="icon ${s}">${s === "xs" ? `<svg viewBox="50 50 300 290"><path d="${TRI}" fill="#fff" stroke="#000" stroke-width="18"/><path d="M150 230h100v100H150z"/></svg>` : markB({ plain: true })}</div>`).join("")}</div></div><figcaption>Ikon app. Di ukuran terkecil, wajahnya disederhanakan.</figcaption></figure><figure><div class="plate"><div style="width:150px">${markB({ plain: true })}</div></div><figcaption>Hitam putih, untuk stempel dan stiker</figcaption></figure></div>
+<h3>Warna</h3>${sw([["Merah", "#d4200f", "Brand, latar"], ["Hitam", "#000000", "Garis, yang terpilih"], ["Putih", "#ffffff", "Panel isi"], ["Kuning", "#ffd23f", "Waktu, aksi utama"]])}
+<h3>Huruf dan komponen</h3>${ui("Dela Gothic One untuk judul, Zen Kaku Gothic New untuk isi, Reggae One khusus efek suara.", "Garis 3px, sudut tajam. Bayangan berarti bisa ditekan. Efek komik hanya di pembuka, foto menu, dan status.")}</div>`;
+document.querySelectorAll("[data-live]").forEach(p => p.addEventListener("click", e => { const b = e.target.closest("[data-add]"); if (!b) return; const on = b.classList.toggle("done"); b.textContent = on ? "Dipilih" : "Tambah"; const n = [...p.querySelectorAll(".done")], t = n.reduce((s, x) => s + +x.parentElement.firstElementChild.textContent.replace(/\D/g, ""), 0); p.classList.toggle("picked", n.length > 0); if (n.length) { p.querySelector(".bar small").textContent = n.length + " item"; p.querySelector(".sum").textContent = "Rp" + t.toLocaleString("id-ID"); } }));
+</script>
+</body>
+</html>
