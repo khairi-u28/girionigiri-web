@@ -45,7 +45,7 @@ export function ReceiptPrint({ order }: ReceiptPrintProps) {
         <p className="text-[11px] font-bold">Status: {statusLabel}</p>
         <p className="mt-2 text-[11px] font-bold">Nama: {order.customer_name}</p>
         <p className="mt-2 text-[11px] font-bold">Terima kasih!</p>
-        <p className="text-[11px] font-bold">Pesan lagi: giri-giri.vercel.app</p>
+        <p className="text-[11px] font-bold">Pesan lagi: {(process.env.NEXT_PUBLIC_BASE_URL ?? "").replace(/^https?:\/\//, "")}</p>
       </div>
     </div>
   );

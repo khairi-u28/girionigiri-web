@@ -1,7 +1,8 @@
 "use server";
 
+import { requireRole } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
-import { supabase } from "@/lib/supabase";
+import { supabaseAdmin } from "@/lib/supabase-admin";
 import { menuItemSchema } from "@/lib/validations";
 
 export type MenuActionResult = {
@@ -19,6 +20,7 @@ export async function upsertMenuItem(payload: {
   is_active: boolean;
   is_highlighted: boolean;
 }): Promise<MenuActionResult> {
+  await requireRole(["owner"]);
   const parsed = menuItemSchema.safeParse(payload);
 
   if (!parsed.success) {
@@ -32,7 +34,7 @@ export async function upsertMenuItem(payload: {
   const normalizedImageUrl = parsed.data.image_url?.trim() || null;
 
   if (payload.id) {
-    const { error } = await supabase
+    const { error } = await supabaseAdmin
       .from("menu_items")
       .update({
         name: parsed.data.name,
@@ -49,7 +51,7 @@ export async function upsertMenuItem(payload: {
       return { ok: false, error: "Gagal memperbarui menu." };
     }
   } else {
-    const { error } = await supabase.from("menu_items").insert({
+    const { error } = await supabaseAdmin.from("menu_items").insert({
       name: parsed.data.name,
       description: normalizedDescription,
       price: parsed.data.price,
@@ -73,7 +75,8 @@ export async function toggleMenuItemActive(
   id: string,
   is_active: boolean,
 ): Promise<MenuActionResult> {
-  const { error } = await supabase
+  await requireRole(["owner"]);
+  const { error } = await supabaseAdmin
     .from("menu_items")
     .update({ is_active })
     .eq("id", id);
@@ -91,7 +94,8 @@ export async function toggleMenuItemHighlighted(
   id: string,
   is_highlighted: boolean,
 ): Promise<MenuActionResult> {
-  const { error } = await supabase
+  await requireRole(["owner"]);
+  const { error } = await supabaseAdmin
     .from("menu_items")
     .update({ is_highlighted })
     .eq("id", id);
@@ -106,7 +110,8 @@ export async function toggleMenuItemHighlighted(
 }
 
 export async function deleteMenuItem(id: string): Promise<MenuActionResult> {
-  const { error } = await supabase.from("menu_items").delete().eq("id", id);
+  await requireRole(["owner"]);
+  const { error } = await supabaseAdmin.from("menu_items").delete().eq("id", id);
 
   if (error) {
     return { ok: false, error: "Gagal menghapus menu." };

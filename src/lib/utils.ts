@@ -2,7 +2,7 @@ import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { addDays, parseISO, format } from "date-fns";
 import { id as localeId } from "date-fns/locale";
-import { toZonedTime } from "date-fns-tz";
+import { formatInTimeZone } from "date-fns-tz";
 import type { MenuItem } from "@/types";
 
 export function cn(...inputs: ClassValue[]) {
@@ -24,22 +24,31 @@ export function formatRupiah(amount: number): string {
 
 const WIB = "Asia/Jakarta";
 
+/** Today's calendar date in WIB as "yyyy-MM-dd". Never use toISOString() for this (it is UTC). */
+export function todayWIB(now: Date = new Date()): string {
+  return formatInTimeZone(now, WIB, "yyyy-MM-dd");
+}
+
+/** Adds days to a "yyyy-MM-dd" calendar date. */
+export function addDaysToDate(date: string, days: number): string {
+  return format(addDays(parseISO(date), days), "yyyy-MM-dd");
+}
+
 /**
- * Returns the minimum delivery date based on the store's cut-off time.
+ * Earliest delivery date ("yyyy-MM-dd"): tomorrow up to the cut-off, the day after once it has passed.
  *
- * @param cutOffTime - "HH:MM" string from store settings
+ * @param cutOffTime - "HH:MM" or "HH:MM:SS" (Postgres TIME) from store settings
  */
-export function getMinDeliveryDate(cutOffTime: string): Date {
-  const nowWIB = toZonedTime(new Date(), WIB);
+export function getMinDeliveryDate(cutOffTime: string, now: Date = new Date()): string {
+  const cutOff = `${cutOffTime}:00`.slice(0, 8);
+  const isPastCutOff = formatInTimeZone(now, WIB, "HH:mm:ss") > cutOff;
+  return addDaysToDate(todayWIB(now), isPastCutOff ? 2 : 1);
+}
 
-  const [hours, minutes] = cutOffTime.split(":").map(Number);
-  const cutoff = new Date(nowWIB);
-  cutoff.setHours(hours, minutes, 0, 0);
-
-  // If we're past cutoff today, minimum is day-after-tomorrow; otherwise tomorrow
-  const minDate = nowWIB > cutoff ? addDays(nowWIB, 2) : addDays(nowWIB, 1);
-  minDate.setHours(0, 0, 0, 0);
-  return minDate;
+/** "0812-3456 7890" / "+62812…" / "62812…" -> "62812…" */
+export function normalizePhone(phone: string): string {
+  const digits = phone.replace(/\D/g, "");
+  return digits.startsWith("0") ? `62${digits.slice(1)}` : digits;
 }
 
 /**
@@ -47,7 +56,27 @@ export function getMinDeliveryDate(cutOffTime: string): Date {
  * e.g. "Senin, 27 Januari 2025"
  */
 export function formatDateIndonesian(dateStr: string): string {
-  return format(parseISO(dateStr), "EEEE, dd MMMM yyyy", { locale: localeId });
+  return format(parseISO(dateStr), "EEEE, d MMMM yyyy", { locale: localeId });
+}
+
+/** "besok pagi", "lusa pagi" or "Senin pagi" for a "yyyy-MM-dd" delivery date. */
+export function relativeMorning(date: string, now: Date = new Date()): string {
+  const today = todayWIB(now);
+  if (date === addDaysToDate(today, 1)) return "besok pagi";
+  if (date === addDaysToDate(today, 2)) return "lusa pagi";
+  return `${format(parseISO(date), "EEEE", { locale: localeId })} pagi`;
+}
+
+/** How long people can still order for the earliest delivery date. Counts down in the last three hours. */
+export function deadlineText(cutOffTime: string, now: Date = new Date()): string {
+  const [hour, minute] = cutOffTime.split(":").map(Number);
+  const [nowHour, nowMinute] = formatInTimeZone(now, WIB, "HH:mm").split(":").map(Number);
+  const left = hour * 60 + minute - (nowHour * 60 + nowMinute);
+  const clock = cutOffTime.slice(0, 5).replace(":", ".");
+  if (left <= 0) return `Pesan sebelum besok pukul ${clock}`;
+  if (left > 180) return `Pesan sebelum pukul ${clock}`;
+  if (left < 60) return `Tinggal ${left} menit lagi`;
+  return `Tinggal ${Math.floor(left / 60)} jam${left % 60 ? ` ${left % 60} menit` : ""} lagi`;
 }
 
 // ── Order total ──────────────────────────────────────────────────────────────

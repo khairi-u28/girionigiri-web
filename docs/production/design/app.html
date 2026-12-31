@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giri-giri Onigiri: prototipe app</title>
+<!-- Clickable prototype of the customer flow in the "Nyaris telat" style. Nothing is sent or saved on a server.
+     Rules: ../09-brand-identity.md. Flow: ../07-design.md. Menu data copied from the app. -->
+<link rel="icon" href="mepep/ikon.svg">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Reggae+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red: #d4200f; --white: #fff; --black: #000; --yellow: #ffd23f;
+  --mute: #4a4a4a; --line: 3px solid var(--black); --hard: 4px 4px 0 var(--black);
+  --display: "Dela Gothic One", sans-serif; --text: "Zen Kaku Gothic New", system-ui, sans-serif; --sound: "Reggae One", sans-serif;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 40px; --tap: 48px;
+  --wave: url("mepep/giri-seigaiha-halus.svg") 0 0 / 150px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body, h1, h2, h3, p, ul, ol, dl, dd, fieldset, legend { margin: 0; padding: 0; border: 0; } ul, ol { list-style: none; }
+img { display: block; max-width: 100%; } button, input, textarea { font: inherit; color: inherit; } button { cursor: pointer; background: none; border: 0; padding: 0; }
+body { font: 500 1rem/1.5 var(--text); color: var(--black); background: var(--white); min-height: 100dvh; }
+h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.15; text-wrap: balance; }
+:focus-visible { outline: 3px solid var(--black); outline-offset: 3px; } .on-red :focus-visible, .bar :focus-visible { outline-color: var(--yellow); }
+[hidden] { display: none !important; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-inline: var(--s4); }
+.link { font-weight: 900; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; display: inline-flex; align-items: center; }
+
+/* Buttons: a hard shadow means "press me" */
+.btn { min-height: var(--tap); padding: 0 20px; border: var(--line); background: var(--white); font-weight: 900; box-shadow: var(--hard); display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); text-align: center; transition: transform .09s, box-shadow .09s; }
+.btn.main { background: var(--yellow); } .btn.full { width: 100%; }
+.btn:active { transform: translate(4px, 4px); box-shadow: none; }
+.btn[aria-disabled="true"], .btn:disabled { background: #e6e6e6; color: var(--mute); box-shadow: none; cursor: default; transform: none; }
+
+/* Top */
+.top { background: var(--red); color: var(--white); position: relative; z-index: 2; } .top .wrap { display: flex; align-items: center; justify-content: space-between; min-height: 64px; }
+.brand { display: flex; align-items: center; gap: 10px; } .brand .st { width: 48px; height: 48px; } .brand .wm { height: 34px; width: auto; }
+#stepper, #app > nav { position: sticky; top: 0; z-index: 5; }
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--white); border-block: var(--line); font-weight: 900; font-size: .875rem; }
+.steps li + li { border-left: var(--line); } .steps button, .steps span { width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: center; } .steps .at { background: var(--black); color: var(--white); } .steps .ok { background: var(--yellow); }
+.steps.in { animation: down .22s cubic-bezier(.2, .9, .3, 1); }
+
+/* Meet */
+.hero { background: var(--wave), var(--red); border-bottom: var(--line); overflow: hidden; }
+.hero .wrap { position: relative; display: grid; padding-top: var(--s2); }
+.bubble { position: relative; background: var(--white); border: var(--line); padding: 14px var(--s4) var(--s4); }
+.bubble::before, .bubble::after { content: ""; position: absolute; left: 58%; top: 100%; border: solid transparent; } .bubble::before { border-width: 26px 26px 0 0; border-top-color: var(--black); } .bubble::after { left: calc(58% + 3px); margin-top: -1px; border-width: 18px 18px 0 0; border-top-color: var(--white); }
+.bubble h1 { font-size: clamp(1.75rem, 8vw, 3.25rem); } .bubble p { margin-top: 6px; max-width: 40ch; }
+.runner { position: relative; width: min(74%, 300px); margin: 20px auto 0; } .runner img { width: 100%; animation: arrive .5s cubic-bezier(.2, .9, .3, 1) backwards; }
+.sfx { position: absolute; right: 14px; bottom: 26px; font: 400 2.25rem/1 var(--sound); color: var(--yellow); -webkit-text-stroke: 7px var(--black); paint-order: stroke fill; writing-mode: vertical-rl; }
+.when { background: var(--yellow); border-bottom: var(--line); } .when .wrap { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); min-height: 60px; line-height: 1.3; } .when b { display: block; font-weight: 900; } .when small { font-size: .875rem; }
+.note { border: var(--line); padding: var(--s4); display: grid; grid-template-columns: 92px 1fr; gap: var(--s4); align-items: center; margin-top: var(--s4); } .note h2 { font-size: 1.25rem; } .note p { margin-top: 4px; }
+
+/* Choose */
+.shop { display: grid; gap: var(--s5); padding-block: var(--s5) 128px; } .shop h2 { font-size: 1.375rem; margin-bottom: var(--s3); } .shop section + section { margin-top: var(--s6); }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); } .grid .wide { grid-column: 1 / -1; }
+.card { border: var(--line); display: flex; flex-direction: column; background: var(--white); }
+.card .ph { position: relative; aspect-ratio: 1.3; border-bottom: var(--line); overflow: hidden; background: #e6e6e6; } .card.wide .ph { aspect-ratio: 2.1; } .card .ph img { width: 100%; height: 100%; object-fit: cover; }
+.card .sfx { right: 8px; bottom: auto; top: 8px; font-size: 1.625rem; -webkit-text-stroke-width: 5px; }
+.card .tx { padding: 10px var(--s3) var(--s2); flex: 1; } .card h3 { font-size: 1.0625rem; } .card p { font-size: .9375rem; line-height: 1.4; color: var(--mute); margin-top: 4px; } .card:not(.wide) p { display: none; }
+.card .act { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); padding: 0 var(--s3) var(--s3); flex-wrap: wrap; } .price { font-weight: 900; font-variant-numeric: tabular-nums; }
+.card .btn { min-height: 44px; padding: 0 14px; box-shadow: 3px 3px 0 var(--black); } .card .btn:disabled { box-shadow: none; } .card .btn:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: none; }
+/* A chosen card is wrapped in a black band, like nori */
+.card.on .act { background: var(--black); color: var(--white); padding-block: var(--s2); } .qty { display: flex; align-items: center; } .qty button { width: 44px; height: 44px; font: 400 1.375rem/1 var(--display); background: var(--white); color: var(--black); } .qty output { min-width: 36px; text-align: center; font-weight: 900; font-size: 1.125rem; } .qty .pop { animation: pop .18s; } .card.on :focus-visible { outline-color: var(--yellow); }
+.side { display: none; }
+.bar { position: fixed; inset: auto 0 0; z-index: 6; background: var(--black); color: var(--white); padding: 10px var(--s4) calc(10px + env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: space-between; gap: var(--s3); transform: translateY(110%); visibility: hidden; transition: transform .25s cubic-bezier(.2, .9, .3, 1), visibility .25s; } .bar.in { transform: none; visibility: visible; }
+.bar small { display: block; font-size: .875rem; } .bar b { font: 400 1.25rem/1.2 var(--display); } .bar .btn { box-shadow: none; color: var(--black); } .bar .btn:active { transform: scale(.97); }
+
+/* Order */
+.page { display: grid; gap: var(--s5); padding-block: var(--s5) var(--s6); } .page h1 { font-size: clamp(1.625rem, 6vw, 2.25rem); }
+form { display: grid; gap: 22px; } label, legend { font-weight: 900; display: block; margin-bottom: 6px; } .hint { font-size: .9375rem; color: var(--mute); }
+input[type=text], input[type=tel], textarea { width: 100%; min-height: 52px; padding: 12px 14px; border: var(--line); border-radius: 0; background: var(--white); font-size: 1rem; } textarea { min-height: 84px; resize: vertical; display: block; }
+[aria-invalid="true"] { border-color: var(--red) !important; } .err { color: var(--red); font-weight: 900; margin-top: 6px; }
+.opts { display: grid; gap: var(--s2); } .opts.three { grid-template-columns: repeat(3, 1fr); } .opt { position: relative; margin: 0; } .opt input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.opt span { display: block; border: var(--line); padding: 10px 12px; min-height: 60px; line-height: 1.35; font-weight: 900; } .opt small { display: block; font-weight: 500; font-size: .875rem; } .opt input:checked + span { background: var(--black); color: var(--white); } .opt input:focus-visible + span { outline: 3px solid var(--black); outline-offset: 3px; } .opt input:disabled { cursor: default; } .opt input:disabled + span { background: #e6e6e6; color: var(--mute); }
+.bill { border: var(--line); padding: var(--s4); } .bill h2 { font-size: 1.125rem; margin-bottom: var(--s2); } .bill div { display: flex; justify-content: space-between; gap: var(--s3); padding: 5px 0; } .bill dd { font-variant-numeric: tabular-nums; } .bill .sum { font: 400 1.25rem/1.3 var(--display); border-top: var(--line); margin-top: var(--s2); padding-top: var(--s3); }
+.qr { border: var(--line); display: grid; justify-items: center; gap: var(--s3); padding: var(--s5) var(--s4); text-align: center; } .qr .code { width: 208px; height: 208px; border: 3px dashed var(--black); display: grid; place-items: center; padding: var(--s4); font-weight: 700; } .qr strong { font: 400 2.25rem/1 var(--display); }
+.stack { display: grid; gap: var(--s4); }
+
+/* Wait */
+.scene { position: relative; border: var(--line); background: var(--yellow); padding: var(--s4) var(--s4) 0; display: grid; overflow: hidden; } .scene.red { background: var(--wave), var(--red); color: var(--white); } .scene h1 { font-size: clamp(1.75rem, 8vw, 2.75rem); } .scene p { margin-top: 6px; font-weight: 700; } .scene img { height: 250px; margin: var(--s4) auto var(--s4); animation: arrive .4s cubic-bezier(.2, .9, .3, 1) backwards; }
+.track { display: grid; grid-template-columns: repeat(4, 1fr); border: var(--line); font-weight: 900; font-size: .875rem; text-align: center; } .track li { min-height: 48px; display: grid; place-items: center; } .track li + li { border-left: var(--line); } .track .ok { background: var(--yellow); } .track .at { background: var(--black); color: var(--white); }
+
+/* Loading */
+.splash { position: fixed; inset: 0; z-index: 20; background: var(--wave), var(--red); display: grid; place-content: center; justify-items: center; gap: var(--s4); color: var(--white); font-weight: 900; } .splash img { width: 190px; animation: hurry .32s steps(2) infinite; }
+.sk { background: #e6e6e6; border: 0; animation: blink 1s steps(2, jump-none) infinite; } .skel .card { border-color: #bdbdbd; } .skel .card .ph { border-color: #bdbdbd; }
+@keyframes arrive { from { transform: translateX(-60vw); } } @keyframes down { from { transform: translateY(-100%); } } @keyframes pop { 50% { transform: scale(1.35); } } @keyframes hurry { to { transform: rotate(4deg) translateY(-6px); } } @keyframes blink { to { background: #f4f4f4; } }
+
+/* Prototype controls, not part of the product */
+.lab { border-top: 1px solid #bbb; background: #f2f2f2; font-size: .9375rem; padding: var(--s4) 0 128px; } .lab p { margin-bottom: var(--s2); } .lab div div { display: flex; flex-wrap: wrap; gap: var(--s2); } .lab button { min-height: 44px; padding: 0 14px; border: 1px solid #777; background: var(--white); } .lab button[aria-pressed="true"] { background: #333; color: var(--white); }
+
+@media (min-width: 640px) { .grid { grid-template-columns: repeat(3, 1fr); } .card:not(.wide) p { display: block; } }
+@media (min-width: 940px) {
+  .wrap { padding-inline: 32px; }
+  .hero .wrap { grid-template-columns: 1.1fr 1fr; align-items: center; gap: 48px; min-height: 380px; padding-block: 24px 0; } .bubble { padding: 28px 32px 32px; } .bubble p { font-size: 1.125rem; } .bubble::before { left: 100%; top: 56%; border-width: 0 0 28px 30px; border-color: transparent transparent transparent var(--black); } .bubble::after { left: 100%; top: calc(56% + 3px); margin: 0 0 0 -1px; border-width: 0 0 19px 21px; border-color: transparent transparent transparent var(--white); } .runner { width: 100%; max-width: 420px; margin: 0 auto; align-self: end; } .sfx { right: 0; }
+  .card .sfx { right: 8px; } .hero .sfx { font-size: 3rem; bottom: 60px; right: 10px; }
+  .shop { grid-template-columns: minmax(0, 1fr) 320px; gap: 40px; padding-bottom: 64px; } .grid { grid-template-columns: repeat(2, 1fr); gap: 20px; } .card.wide { flex-direction: row; flex-wrap: wrap; } .card.wide .ph { width: 52%; aspect-ratio: auto; min-height: 250px; border-bottom: 0; border-right: var(--line); } .card.wide .body { width: 48%; } .card h3 { font-size: 1.25rem; } .card.wide h3 { font-size: 1.75rem; } .extras { grid-template-columns: repeat(3, 1fr); } .extras h3 { font-size: 1.0625rem; }
+  .side { display: block; } .side .bill { position: sticky; top: 72px; } .bar { display: none; } .side .btn { margin-top: var(--s4); } .side .empty { display: grid; justify-items: center; text-align: center; gap: var(--s3); } .side .empty img { width: 170px; }
+  .page { grid-template-columns: minmax(0, 1fr) 340px; gap: 48px; padding-block: 40px 64px; align-items: start; } .page h1 { grid-column: 1 / -1; } .page .scene h1 { grid-column: auto; } .page.mid { grid-template-columns: minmax(0, 1fr) 340px; } .opts.two { grid-template-columns: 1fr 1fr; } .lab { padding-bottom: var(--s5); }
+  .btn:hover:not(:disabled):not(:active) { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--black); }
+}
+.card .body { display: flex; flex-direction: column; flex: 1; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<aside class="lab"><div class="wrap"><p>Alat prototipe, tidak ada di app asli.</p><div id="lab"></div></div></aside>
+<p id="live" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></p>
+
+<script>
+const IMG = "../../../public/images/menu/", M = "mepep/";
+const MENU = [
+  { id: "sapi", n: "Sapi Lada Hitam", p: 12000, d: "Irisan sapi shortplate ditumis saus lada hitam pedas manis.", i: "sapi-lada-hitam", s: "ピリッ" },
+  { id: "tongkol", n: "Tongkol Mayo", p: 10000, d: "Suwiran ikan cue pindang dengan mayo creamy. Gurih.", i: "tongkol-mayo", s: "とろり" },
+  { id: "kol", n: "Kol Wortel Mayo", p: 8000, d: "Salad kol dan wortel yang renyah dan segar.", i: "kol-wortel-mayo", s: "シャキ" },
+  { id: "ocha", n: "Ocha Dingin", p: 5000, d: "Matcha Jepang dingin tanpa gula.", i: "ocha-dingin", x: 1 },
+  { id: "jahe", n: "Susu Jahe Asli", p: 8000, d: "Jahe bakar, susu, dan gula aren. Hangat.", i: "susu-jahe", x: 1 },
+  { id: "puding", n: "Silk Pudding", p: 6000, d: "Puding susu karamel yang lumer.", i: "silk-pudding", x: 1 },
+];
+const CUT = 21, rp = n => "Rp" + n.toLocaleString("id-ID"), $ = (q, r = document) => r.querySelector(q), esc = t => t.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const load = (k, d) => { try { return JSON.parse(sessionStorage.getItem(k)) || d; } catch { return d; } };
+const S = { view: "home", shop: "open", cart: load("giri-cart", {}), form: load("giri-form", { day: 0, name: "", place: "desk", desk: "", addr: "", wa: "", pay: "qris", note: "" }), stage: 0, paid: false };
+const save = () => { try { sessionStorage.setItem("giri-cart", JSON.stringify(S.cart)); sessionStorage.setItem("giri-form", JSON.stringify(S.form)); } catch {} };
+
+/* Dates always in WIB */
+const wib = () => new Date(Date.now() + 7 * 36e5), first = () => wib().getUTCHours() < CUT ? 1 : 2;
+const day = k => { const d = wib(); d.setUTCDate(d.getUTCDate() + first() + k); const off = first() + k; return { name: d.toLocaleDateString("id-ID", { weekday: "long", timeZone: "UTC" }), date: d.toLocaleDateString("id-ID", { day: "numeric", month: "short", timeZone: "UTC" }), rel: off === 1 ? "besok pagi" : off === 2 ? "lusa pagi" : "pagi" }; };
+const left = () => { const d = wib(), m = CUT * 60 - d.getUTCHours() * 60 - d.getUTCMinutes(); return m <= 0 || m > 180 ? `Pesan sebelum pukul ${CUT}.00` : m < 60 ? `Tinggal ${m} menit lagi` : `Tinggal ${Math.floor(m / 60)} jam ${m % 60} menit lagi`; };
+const items = () => MENU.filter(m => S.cart[m.id]), count = () => items().reduce((s, m) => s + S.cart[m.id], 0), total = () => items().reduce((s, m) => s + S.cart[m.id] * m.p, 0);
+
+const top_ = `<header class="top on-red"><div class="wrap"><button class="brand" data-go="home" aria-label="Giri-giri Onigiri, ke halaman menu"><img class="st" src="${M}giri-stamp.svg" alt=""><img class="wm" src="${M}wordmark-putih.svg" alt=""></button></div></header>`;
+const steps = (at, cls = "") => { const cash = S.form.pay === "cod" && at === 2, t = ["Pilih menu", "Isi data", cash ? "Selesai" : "Bayar"]; return `<nav aria-label="Langkah pemesanan"><ol class="steps ${cls}">${t.map((s, i) => `<li class="${i < at ? "ok" : i === at ? "at" : ""}"${i === at ? ' aria-current="step"' : ""}>${i < at && at < 2 ? `<button data-go="${["home", "data"][i]}">${s}</button>` : `<span>${s}</span>`}</li>`).join("")}</ol></nav>`; };
+const bill = (btn = "") => `<section class="bill"><h2>Pesananmu</h2><dl>${items().map(m => `<div><dt>${S.cart[m.id]}× ${m.n}</dt><dd>${rp(S.cart[m.id] * m.p)}</dd></div>`).join("")}<div class="sum"><dt>Total</dt><dd>${rp(total())}</dd></div></dl>${btn}</section>`;
+const act = m => { const n = S.cart[m.id] || 0, off = S.shop !== "open"; return `<span class="price">${rp(m.p)}</span>${n ? `<div class="qty"><button data-q="-1" data-id="${m.id}" aria-label="Kurangi ${m.n}">−</button><output>${n}</output><button data-q="1" data-id="${m.id}" aria-label="Tambah ${m.n}">+</button></div>` : `<button class="btn" data-q="1" data-id="${m.id}" aria-label="Tambah ${m.n}"${off ? " disabled" : ""}>${off ? "Belum bisa" : "Tambah"}</button>`}`; };
+const card = (m, w) => `<li class="card${w ? " wide" : ""}${S.cart[m.id] ? " on" : ""}" data-card="${m.id}"><div class="ph"><img src="${IMG + m.i}.webp" alt="">${m.s ? `<span class="sfx" aria-hidden="true">${m.s}</span>` : ""}</div><div class="body"><div class="tx"><h3>${m.n}</h3><p>${m.d}</p></div><div class="act">${act(m)}</div></div></li>`;
+const side = () => count() ? bill(`<button class="btn main full" data-go="data">Lanjut isi data</button>`) : `<section class="bill empty"><img src="${M}pose-menunjuk.svg" alt=""><p>Pilih satu onigiri dulu, nanti pesananmu muncul di sini.</p></section>`;
+
+const V = {
+  home() {
+    const d = day(+S.form.day), off = { closed: ["Hari ini dapur libur", "Mepep lagi istirahat. Menunya tetap bisa kamu lihat.", "pose-istirahat"], full: [`Kuota ${d.name} habis`, "Nasinya sudah ada yang punya semua. Coba pilih hari lain.", "ekspresi-kaget"] }[S.shop];
+    return `${top_}<div id="stepper">${count() ? steps(0) : ""}</div>
+    <section class="hero on-red"><div class="wrap"><div class="bubble"><h1>Belum sarapan? Masih sempat!</h1><p>Pesan sekarang, onigiri lari ke mejamu ${d.rel}.</p></div><div class="runner"><img src="${M}pose-membawa.svg" alt="Mepep berlari membawa pesanan"></div><span class="sfx" aria-hidden="true">ギリギリ</span></div></section>
+    <div class="when"><div class="wrap"><p><b>Diantar ${d.rel}, ${d.name}</b><small id="left">${left()}</small></p></div></div>
+    <main class="wrap">${off ? `<section class="note"><img src="${M}${off[2]}.svg" alt=""><div><h2>${off[0]}</h2><p>${off[1]}</p>${S.shop === "full" ? `<button class="link" data-next>Pesan untuk hari berikutnya</button>` : ""}</div></section>` : ""}
+    <div class="shop"><div><section><h2>Onigiri</h2><ul class="grid">${MENU.filter(m => !m.x).map((m, i) => card(m, !i)).join("")}</ul></section><section><h2>Teman onigiri</h2><ul class="grid extras">${MENU.filter(m => m.x).map(m => card(m)).join("")}</ul></section></div><aside class="side" aria-label="Pesananmu">${side()}</aside></div></main>
+    <div class="bar${count() ? " in" : ""}"><p><small>${count()} item</small><b>${rp(total())}</b></p><button class="btn main" data-go="data">Lanjut isi data</button></div>`;
+  },
+  data() {
+    const f = S.form, field = (id, l, type, extra, hint = "") => `<div data-f="${id}"><label for="${id}">${l}</label>${hint ? `<p class="hint" id="${id}-h" style="margin-bottom:6px">${hint}</p>` : ""}<input id="${id}" name="${id}" type="${type}" value="${esc(f[id])}" ${extra}></div>`;
+    return `${top_}${steps(1)}<main class="wrap page"><h1 tabindex="-1">Diantar ke mana?</h1><form novalidate>
+    <fieldset><legend>Hari</legend><div class="opts three">${[0, 1, 2].map(k => { const d = day(k); return `<label class="opt"><input type="radio" name="day" value="${k}"${+f.day === k ? " checked" : ""}><span>${d.name}<small>${d.date}</small></span></label>`; }).join("")}</div></fieldset>
+    ${field("name", "Nama", "text", 'autocomplete="name"')}
+    <fieldset><legend>Tempat</legend><div class="opts two"><label class="opt"><input type="radio" name="place" value="desk"${f.place === "desk" ? " checked" : ""}><span>Kantor Auto2000<small>Diantar ke mejamu</small></span></label><label class="opt"><input type="radio" name="place" value="out"${f.place === "out" ? " checked" : ""}><span>Luar kantor<small>Ongkir dikabari lewat WhatsApp</small></span></label></div></fieldset>
+    <div id="where">${where()}</div>
+    ${field("wa", "Nomor WhatsApp", "tel", 'autocomplete="tel" inputmode="tel" aria-describedby="wa-h"', "Untuk mengabari kalau pesananmu sampai.")}
+    <fieldset id="payset">${pay()}</fieldset>
+    <button class="btn main full" type="submit">Kirim pesanan</button></form><aside>${bill()}</aside></main>`;
+  },
+  bayar() {
+    return `${top_}${steps(2)}<main class="wrap page"><h1 tabindex="-1">Tinggal bayar, beres</h1><div class="stack"><section class="qr"><p>Bayar persis</p><strong>${rp(total())}</strong><div class="code">QRIS toko tampil di sini</div><p>Pindai dengan m-banking atau e-wallet.</p></section><button class="btn main full" data-paid>Kirim bukti lewat WhatsApp</button><button class="link" data-go="status" style="justify-self:center">Lihat status pesanan</button></div><aside>${bill()}</aside></main>`;
+  },
+  status() {
+    const cash = S.form.pay === "cod", q = S.stage, d = day(+S.form.day), wait = !cash && !S.paid;
+    const sc = q === 0 ? wait ? ["Pesanan masuk!", "Tinggal bayar supaya bisa dimasak.", "pose-menunjuk", ""] : ["Pesanan aman!", `Dimasak subuh, diantar ${d.name} pagi.`, "ekspresi-lega", ""] : q === 1 ? ["Dapur lagi ngebut", "Onigirimu sedang dikepal.", "ekspresi-panik", "red"] : ["Sampai juga!", "Selamat sarapan. Perutmu nggak jadi telat.", "pose-produk", ""];
+    const t = [["Masuk", "ok"], cash ? ["Bayar nanti", q === 2 ? "ok" : ""] : ["Dibayar", S.paid ? "ok" : "at"], ["Dimasak", q > 1 ? "ok" : q === 1 ? "at" : ""], ["Sampai", q > 1 ? "at" : ""]];
+    return `${top_}<main class="wrap page mid"><div class="stack"><section class="scene ${sc[3]}"><h1 tabindex="-1">${sc[0]}</h1><p>${sc[1]}</p><img src="${M}${sc[2]}.svg" alt=""></section><ol class="track" aria-label="Status pesanan">${t.map(x => `<li class="${x[1]}"${x[1] === "at" ? ' aria-current="step"' : ""}>${x[0]}</li>`).join("")}</ol>${wait && q === 0 ? `<button class="btn main full" data-go="bayar">Bayar sekarang</button>` : ""}${cash && q < 2 ? `<p>Siapkan ${rp(total())} tunai saat onigirinya sampai.</p>` : ""}${q === 2 ? `<button class="btn main full" data-again>Pesan lagi</button>` : ""}</div><aside>${bill()}</aside></main>`;
+  },
+  loading: () => `${top_}<main class="wrap skel" aria-busy="true"><div class="shop"><div><div class="sk" style="height:26px;width:130px;margin-bottom:12px"></div><ul class="grid">${[1, 0, 0].map(w => `<li class="card${w ? " wide" : ""}"><div class="ph sk"></div><div class="body"><div class="tx"><div class="sk" style="height:20px;width:70%"></div></div><div class="act"><div class="sk" style="height:44px;width:100%"></div></div></div></li>`).join("")}</ul></div></div></main>`,
+  splash: () => `<div class="splash" role="status"><img src="${M}giri-stamp.svg" alt=""><span>Sebentar, lagi lari…</span></div>`,
+};
+function where() { const f = S.form; return f.place === "desk" ? `<div data-f="desk"><label for="desk">Divisi atau meja</label><input id="desk" name="desk" type="text" value="${esc(f.desk)}" placeholder="Misalnya Finance, lantai 2"></div>` : `<div data-f="addr"><label for="addr">Alamat lengkap</label><textarea id="addr" name="addr" autocomplete="street-address">${esc(f.addr)}</textarea></div>`; }
+function pay() { const f = S.form, out = f.place === "out"; if (out) f.pay = "qris"; return `<legend>Cara bayar</legend><div class="opts two"><label class="opt"><input type="radio" name="pay" value="qris"${f.pay === "qris" ? " checked" : ""}><span>QRIS<small>Bayar sekarang</small></span></label><label class="opt"><input type="radio" name="pay" value="cod"${f.pay === "cod" ? " checked" : ""}${out ? " disabled" : ""}><span>Tunai<small>${out ? "Khusus kantor Auto2000" : "Bayar saat onigirinya sampai"}</small></span></label></div>`; }
+
+function lab() { const b = (t, k, on) => `<button data-lab="${k}" aria-pressed="${!!on}">${t}</button>`; $("#lab").innerHTML = S.view === "status" ? b("Pembayaran diterima", "paid", S.paid) + b("Masuk", "s0", S.stage === 0) + b("Dimasak", "s1", S.stage === 1) + b("Sampai", "s2", S.stage === 2) : b("Toko buka", "open", S.shop === "open" && V[S.view] === V.home) + b("Toko libur", "closed", S.shop === "closed") + b("Kuota habis", "full", S.shop === "full") + b("Skeleton", "loading", S.view === "loading") + b("Splash", "splash") + b("Status pesanan", "status"); }
+function go(v, focus = true) { if ((v === "data" || v === "bayar") && !count()) v = "home"; S.view = v; $("#app").innerHTML = V[v](); lab(); scrollTo(0, 0); if (focus) $("#app h1[tabindex]")?.focus({ preventScroll: true }); }
+function update(id) { const m = MENU.find(x => x.id === id), c = $(`[data-card="${id}"]`), st = $("#stepper"), had = st.innerHTML !== ""; c.classList.toggle("on", !!S.cart[id]); $(".act", c).innerHTML = act(m); if (count() && !had) st.innerHTML = steps(0, "in"); if (!count()) st.innerHTML = ""; $(".side").innerHTML = side(); const b = $(".bar"); b.classList.toggle("in", !!count()); $("small", b).textContent = count() + " item"; $("b", b).textContent = rp(total()); $("#live").textContent = `${m.n}: ${S.cart[id] || 0}. Total ${rp(total())}`; }
+
+document.addEventListener("click", e => {
+  const t = e.target.closest("button"); if (!t) return; const d = t.dataset;
+  if (d.go) return go(d.go);
+  if (d.q) { const n = Math.max(0, (S.cart[d.id] || 0) + +d.q); if (n) S.cart[d.id] = n; else delete S.cart[d.id]; save(); update(d.id); const c = $(`[data-card="${d.id}"]`); $("output", c)?.classList.add("pop"); ($(`[data-q="${d.q}"]`, c) || $("[data-q]", c)).focus({ preventScroll: true }); return; }
+  if ("paid" in d) { S.paid = false; S.stage = 0; $("#live").textContent = "Di app asli, WhatsApp terbuka dengan pesan siap kirim."; return go("status"); }
+  if ("again" in d) { S.cart = {}; S.stage = 0; S.paid = false; save(); return go("home"); }
+  if ("next" in d) { S.form.day = 1; S.shop = "open"; save(); return go("home"); }
+  if (d.lab) { const k = d.lab; if (/^s\d/.test(k)) { S.stage = +k[1]; if (S.stage && S.form.pay === "qris") S.paid = true; return go("status", false); } if (k === "paid") { S.paid = !S.paid; if (!S.paid) S.stage = 0; return go("status", false); } if (k === "loading") return go("loading", false); if (k === "splash") { go("home", false); return splash(1600); } if (k === "status") { if (!count()) S.cart.sapi = 1; return go("status", false); } S.shop = k; go("home", false); }
+});
+document.addEventListener("input", e => { const n = e.target.name; if (!(n in S.form)) return; S.form[n] = e.target.value; save(); if (n === "place") { $("#where").innerHTML = where(); $("#payset").innerHTML = pay(); } const w = e.target.closest("[data-f]"); if (w && e.target.getAttribute("aria-invalid")) check(w.dataset.f); });
+const RULE = { name: v => v.trim().length > 1 ? "" : "Isi namamu dulu.", desk: v => v.trim() ? "" : "Isi divisi atau meja, supaya tidak nyasar.", addr: v => v.trim().length > 9 ? "" : "Tulis alamat lengkapnya.", wa: v => /^(\+?62|0)8\d{7,11}$/.test(v.replace(/[\s-]/g, "")) ? "" : "Nomornya belum pas. Contoh: 0812 3456 7890." };
+function check(id) { const w = $(`[data-f="${id}"]`), i = $("input, textarea", w), m = RULE[id](S.form[id]); $(".err", w)?.remove(); if (m) { i.setAttribute("aria-invalid", "true"); i.insertAdjacentHTML("afterend", `<p class="err" id="${id}-e">${m}</p>`); i.setAttribute("aria-describedby", `${id}-e`); } else { i.removeAttribute("aria-invalid"); i.removeAttribute("aria-describedby"); } return !m; }
+document.addEventListener("submit", e => { e.preventDefault(); const bad = ["name", S.form.place === "desk" ? "desk" : "addr", "wa"].filter(id => !check(id)); if (bad.length) { $("#" + bad[0]).focus(); return; } const b = $("[type=submit]"); b.disabled = true; b.textContent = "Mengirim…"; setTimeout(() => { S.stage = 0; S.paid = false; go(S.form.pay === "cod" ? "status" : "bayar"); }, 700); });
+function splash(ms) { document.body.insertAdjacentHTML("beforeend", V.splash()); setTimeout(() => $(".splash").remove(), ms); }
+setInterval(() => { const l = $("#left"); if (l) l.textContent = left(); }, 3e4);
+go("home", false);
+</script>
+</body>
+</html>

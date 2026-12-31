@@ -16,7 +16,7 @@ export function SettingsPanel({ initialSettings }: SettingsPanelProps) {
       is_open: true,
       cut_off_time: "21:00",
       daily_quota: 50,
-      marquee_text: "🍙 Onigiri segar setiap hari!",
+      marquee_text: "Onigiri segar setiap hari!",
       announcement_active: false,
       announcement_title: "",
       announcement_body: "",
@@ -40,10 +40,10 @@ export function SettingsPanel({ initialSettings }: SettingsPanelProps) {
       {/* Feedback */}
       {feedback && (
         <div
-          className={`border-4 p-3 font-bold ${
+          className={`border-3 p-3 font-bold ${
             feedback.type === "success"
               ? "border-giri-black bg-giri-yellow text-giri-black"
-              : "border-giri-red bg-[#ffeded] text-giri-red"
+              : "border-giri-red bg-giri-white text-giri-red"
           }`}
         >
           {feedback.text}
@@ -51,10 +51,10 @@ export function SettingsPanel({ initialSettings }: SettingsPanelProps) {
       )}
 
       {/* ── Store Status ── */}
-      <div className="border-4 border-giri-black bg-giri-white shadow-brutal">
-        <div className="border-b-4 border-giri-black bg-giri-bg p-4">
-          <h3 className="text-lg font-black uppercase tracking-tight">
-            Status Toko
+      <div className="border-3 border-giri-black bg-giri-white shadow-brutal">
+        <div className="border-b-3 border-giri-black bg-giri-bg p-4">
+          <h3 className="text-lg font-black">
+            Status toko
           </h3>
         </div>
         <div className="p-4">
@@ -66,13 +66,13 @@ export function SettingsPanel({ initialSettings }: SettingsPanelProps) {
               aria-label="Toggle toko buka/tutup"
             />
             <div>
-              <p className="font-black uppercase">
-                {settings.is_open ? "BUKA ✓" : "TUTUP ✕"}
+              <p className="font-black">
+                {settings.is_open ? "Buka" : "Tutup"}
               </p>
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-giri-mute">
                 {settings.is_open
                   ? "Pelanggan dapat memesan"
-                  : "Form PO tidak bisa diakses"}
+                  : "Menu terlihat, tapi tidak bisa dipesan"}
               </p>
             </div>
           </div>
@@ -80,65 +80,42 @@ export function SettingsPanel({ initialSettings }: SettingsPanelProps) {
       </div>
 
       {/* ── Cut-off & Quota ── */}
-      <div className="border-4 border-giri-black bg-giri-white shadow-brutal">
-        <div className="border-b-4 border-giri-black bg-giri-bg p-4">
-          <h3 className="text-lg font-black uppercase tracking-tight">
-            Cut-off &amp; Kuota
+      <div className="border-3 border-giri-black bg-giri-white shadow-brutal">
+        <div className="border-b-3 border-giri-black bg-giri-bg p-4">
+          <h3 className="text-lg font-black">
+            Batas pesan dan kuota
           </h3>
         </div>
         <div className="grid gap-4 p-4 sm:grid-cols-2">
           <div>
-            <label className="mb-1 block text-xs font-black uppercase text-gray-500">
-              Cut-off Time (WIB)
+            <label className="mb-1 block text-xs font-black text-giri-mute">
+              Pesan sebelum pukul (WIB)
             </label>
             <input
               type="time"
               value={settings.cut_off_time}
               onChange={(e) => update("cut_off_time", e.target.value)}
-              className="brutal-input w-full border-4 border-giri-black p-2 font-bold transition-shadow"
+              className="brutal-input w-full border-3 border-giri-black p-2 font-bold transition-shadow"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-black uppercase text-gray-500">
-              Kuota Harian (porsi)
+            <label className="mb-1 block text-xs font-black text-giri-mute">
+              Kuota harian (porsi)
             </label>
             <input
               type="number"
               value={settings.daily_quota}
               onChange={(e) => update("daily_quota", Number(e.target.value))}
-              className="brutal-input w-full border-4 border-giri-black p-2 font-bold transition-shadow"
+              className="brutal-input w-full border-3 border-giri-black p-2 font-bold transition-shadow"
             />
           </div>
         </div>
       </div>
 
-      {/* ── Marquee Text ── */}
-      <div className="border-4 border-giri-black bg-giri-white shadow-brutal">
-        <div className="border-b-4 border-giri-black bg-giri-bg p-4">
-          <h3 className="text-lg font-black uppercase tracking-tight">
-            Marquee Text
-          </h3>
-        </div>
-        <div className="p-4">
-          <input
-            value={settings.marquee_text}
-            onChange={(e) => update("marquee_text", e.target.value)}
-            className="brutal-input w-full border-4 border-giri-black p-2 font-medium transition-shadow"
-            placeholder="Teks promo berjalan..."
-          />
-          {/* Preview */}
-          <div className="mt-3 overflow-hidden border-2 border-dashed border-giri-black bg-giri-yellow p-2">
-            <p className="truncate text-sm font-bold">
-              Preview: {settings.marquee_text}
-            </p>
-          </div>
-        </div>
-      </div>
-
       {/* ── Announcement ── */}
-      <div className="border-4 border-giri-black bg-giri-white shadow-brutal">
-        <div className="border-b-4 border-giri-black bg-giri-bg p-4">
-          <h3 className="text-lg font-black uppercase tracking-tight">
+      <div className="border-3 border-giri-black bg-giri-white shadow-brutal">
+        <div className="border-b-3 border-giri-black bg-giri-bg p-4">
+          <h3 className="text-lg font-black">
             Pengumuman
           </h3>
         </div>
@@ -152,20 +129,20 @@ export function SettingsPanel({ initialSettings }: SettingsPanelProps) {
               className={`toggle-switch ${settings.announcement_active ? "active" : ""}`}
               aria-label="Toggle pengumuman"
             />
-            <span className="text-sm font-bold uppercase">
+            <span className="text-sm font-bold">
               {settings.announcement_active ? "Aktif" : "Nonaktif"}
             </span>
           </div>
           <input
             value={settings.announcement_title}
             onChange={(e) => update("announcement_title", e.target.value)}
-            className="brutal-input w-full border-4 border-giri-black p-2 font-medium transition-shadow"
+            className="brutal-input w-full border-3 border-giri-black p-2 font-medium transition-shadow"
             placeholder="Judul pengumuman"
           />
           <textarea
             value={settings.announcement_body}
             onChange={(e) => update("announcement_body", e.target.value)}
-            className="brutal-input w-full resize-none border-4 border-giri-black p-2 font-medium transition-shadow"
+            className="brutal-input w-full resize-none border-3 border-giri-black p-2 font-medium transition-shadow"
             placeholder="Isi pengumuman"
             rows={3}
           />
@@ -173,19 +150,19 @@ export function SettingsPanel({ initialSettings }: SettingsPanelProps) {
       </div>
 
       {/* ── QRIS ── */}
-      <div className="border-4 border-giri-black bg-giri-white shadow-brutal">
-        <div className="border-b-4 border-giri-black bg-giri-bg p-4">
-          <h3 className="text-lg font-black uppercase tracking-tight">QRIS</h3>
+      <div className="border-3 border-giri-black bg-giri-white shadow-brutal">
+        <div className="border-b-3 border-giri-black bg-giri-bg p-4">
+          <h3 className="text-lg font-black">QRIS</h3>
         </div>
         <div className="p-4">
           <input
             value={settings.qris_url}
             onChange={(e) => update("qris_url", e.target.value)}
-            className="brutal-input w-full border-4 border-giri-black p-2 font-medium transition-shadow"
+            className="brutal-input w-full border-3 border-giri-black p-2 font-medium transition-shadow"
             placeholder="URL gambar QRIS..."
           />
           {settings.qris_url && (
-            <div className="mt-3 border-2 border-dashed border-giri-black p-3">
+            <div className="mt-3 border-2 border-giri-black p-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={settings.qris_url}
@@ -202,17 +179,17 @@ export function SettingsPanel({ initialSettings }: SettingsPanelProps) {
         onClick={async () => {
           const result = await saveStoreSettings(settings);
           if (!result.ok)
-            setFeedback({ type: "error", text: result.error || "Gagal menyimpan settings." });
+            setFeedback({ type: "error", text: result.error || "Gagal menyimpan pengaturan." });
           else
             setFeedback({
               type: "success",
-              text: "✅ Settings berhasil disimpan.",
+              text: "Pengaturan tersimpan.",
             });
         }}
-        className="flex w-full items-center justify-center gap-2 border-4 border-giri-black bg-giri-red px-6 py-4 text-lg font-black uppercase text-giri-white shadow-brutal transition-all hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-brutal-sm sm:w-auto"
+        className="flex w-full items-center justify-center gap-2 border-3 border-giri-black bg-giri-yellow px-6 py-4 text-lg font-black text-giri-black shadow-brutal transition-transform active:translate-x-[3px] active:translate-y-[3px] active:shadow-none sm:w-auto"
       >
         <Save size={18} strokeWidth={3} />
-        Simpan Settings
+        Simpan pengaturan
       </button>
     </div>
   );

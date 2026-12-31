@@ -1,5 +1,7 @@
 # AGENTS.md — Giri-giri Onigiri Web
 
+> **Read `CLAUDE.md` first; it is current.** Sections 1–4 below still apply. Sections 5–13 (structure, schema, auth, routes, POS, stock) are the original spec and no longer match the code.
+
 ## ⚠️ READ THIS BEFORE WRITING A SINGLE LINE OF CODE
 
 This project uses versions with **breaking changes** from what your training data knows. Non-negotiable rules:

@@ -1,7 +1,5 @@
-import { format } from "date-fns";
-import { id as localeId } from "date-fns/locale";
 import type { OrderWithItems } from "@/types";
-import { formatRupiah } from "./utils";
+import { formatDateIndonesian, formatRupiah, normalizePhone } from "./utils";
 
 const DELIVERY_TYPE_LABELS: Record<string, string> = {
   auto2000: "Auto2000 (Antar ke kantor)",
@@ -21,9 +19,7 @@ export function formatWhatsAppMessage(
   const resolvedBaseUrl =
     baseUrl ?? process.env.NEXT_PUBLIC_BASE_URL ?? "http://localhost:3000";
   const trackingUrl = `${resolvedBaseUrl}/guest/order-history/${order.id}`;
-  const deliveryDateFormatted = format(new Date(order.delivery_date), "EEEE, dd MMMM yyyy", {
-    locale: localeId,
-  });
+  const deliveryDateFormatted = formatDateIndonesian(order.delivery_date);
 
   const departmentLine = order.department ? `Departemen    : ${order.department}\n` : "";
   const notesLine = order.notes ? `\n📝 Catatan: ${order.notes}` : "";
@@ -52,7 +48,5 @@ ${itemList}
 }
 
 export function generateWhatsAppLink(phoneNumber: string, message: string): string {
-  const cleaned = phoneNumber.replace(/\D/g, "");
-  const normalized = cleaned.startsWith("0") ? `62${cleaned.slice(1)}` : cleaned;
-  return `https://wa.me/${normalized}?text=${encodeURIComponent(message)}`;
+  return `https://wa.me/${normalizePhone(phoneNumber)}?text=${encodeURIComponent(message)}`;
 }
